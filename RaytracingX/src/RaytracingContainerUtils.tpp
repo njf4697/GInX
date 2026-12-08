@@ -1,3 +1,14 @@
+
+/**
+ * \file RaytracingContainerUtils.tpp
+ * 
+ * \brief Contains the \ref RaytracingContainer methods that handle miscellaneous
+ * calculations defined here for readability, or for various other considerations
+ * 
+ * Defines certain methods from the \ref RaytracingContainer class. The particles in the container have parameters
+ * given in \ref RaytracingPhotonsData. Information on method and usage given in \ref RaytracingContainer.hxx.
+ * These methods are typically called in other routines
+ */
 using namespace RaytracingX;
 
 template <typename StructType>
@@ -10,7 +21,6 @@ int RaytracingParticlesContainer<StructType>::get_interpolation_center(
 {   
     int i = (point - lower) / dx;
     return i;
-    assert(std::isfinite(i) && "interpolation onto grid failed");
 }
 
 template <typename StructType>
@@ -22,9 +32,9 @@ bool RaytracingParticlesContainer<StructType>::interp_index_is_in_bounds(
     const amrex::GpuArray<int, 3> lower,
     const amrex::GpuArray<int, 3> upper)
 {   
-        return lower[0] -1 <= i0 &&  i0 <= upper[0] + 1 &&
-               lower[1] -1 <= j0 &&  j0 <= upper[1] + 1 &&
-               lower[2] -1 <= k0 &&  k0 <= upper[2] + 1;
+    return lower[0] -1 <= i0 &&  i0 <= upper[0] + 1 &&
+           lower[1] -1 <= j0 &&  j0 <= upper[1] + 1 &&
+           lower[2] -1 <= k0 &&  k0 <= upper[2] + 1;
 }
 
 template <typename StructType>
@@ -32,11 +42,13 @@ void RaytracingParticlesContainer<StructType>::write_to_one_file(
     std::string filename,
     std::string data)
 {
+    //get processor information
     const int proc_id = amrex::ParallelDescriptor::MyProc();
     const int nprocs = amrex::ParallelDescriptor::NProcs();
+
     const int data_size = data.size();
 
-    // check to make sure we actually have something to write
+    //check to make sure we actually have something to write
     int has_data = (data_size > 0);
     amrex::ParallelDescriptor::ReduceIntSum(has_data);
     if (!has_data)
@@ -44,7 +56,7 @@ void RaytracingParticlesContainer<StructType>::write_to_one_file(
         return;
     }
 
-    // get sizes of each string
+    //get sizes of each string and store in recv_sizes
     std::vector<int> recv_sizes;
     if (proc_id == amrex::ParallelDescriptor::IOProcessorNumber())
     {
@@ -52,8 +64,8 @@ void RaytracingParticlesContainer<StructType>::write_to_one_file(
     }
     amrex::ParallelDescriptor::Gather(&data_size, 1, recv_sizes.data(), 1, amrex::ParallelDescriptor::IOProcessorNumber());
 
-    // get displacements of each string and set size for recieving buffer
-    std::vector<int> displacements;
+    //get displacements of each string and set size for recieving buffer
+    std::vector<int> displacements; //length of all previous strings ordered by proc number
     std::vector<char> recv_buffer;
     if (proc_id == amrex::ParallelDescriptor::IOProcessorNumber())
     {
@@ -69,10 +81,10 @@ void RaytracingParticlesContainer<StructType>::write_to_one_file(
         recv_buffer.resize(total);
     }
 
-    // gather strings from all procs
+    //gather strings from all procs
     MPI_Gatherv(data.data(), data_size, MPI_CHAR, recv_buffer.data(), recv_sizes.data(), displacements.data(), MPI_CHAR, amrex::ParallelDescriptor::IOProcessorNumber(), amrex::ParallelDescriptor::Communicator());
 
-    // output
+    //output
     if (proc_id == amrex::ParallelDescriptor::IOProcessorNumber())
     {
         std::ofstream file;
@@ -95,8 +107,8 @@ void RaytracingParticlesContainer<StructType>::write_deleted_particle_data(
 {
     std::string output_str;
 
-    for (GInX::ParticleIterator<StructType> pti(*this, lev); pti.isValid();
-         ++pti)
+    //sets up particles to be iterated over, but doesn't do the actual iteration (inherits from AMReX ParIter, see BaseParticleContainer.hxx)
+    for (GInX::ParticleIterator<StructType> pti(*this, lev); pti.isValid(); ++pti)
     {
         const int np = pti.numParticles();
 
@@ -107,11 +119,12 @@ void RaytracingParticlesContainer<StructType>::write_deleted_particle_data(
         CCTK_REAL *AMREX_RESTRICT vels_z = attribs[StructType::vz].data();
         CCTK_REAL *AMREX_RESTRICT times = attribs[StructType::time].data();
         CCTK_REAL *AMREX_RESTRICT ln_energy = attribs[StructType::ln_E].data();
-        CCTK_REAL *AMREX_RESTRICT tau = attribs[StructType::tau].data();                          // RaytracingX: Add optical depth.
-        CCTK_REAL *AMREX_RESTRICT index = attribs[StructType::pixel_number].data();               // RaytracingX: Add pixel index.
-        CCTK_REAL *AMREX_RESTRICT deletion_reasons = attribs[StructType::deletion_reason].data(); // RaytracingX: Add deletion reason.
-        auto *AMREX_RESTRICT particles = &(pti.GetArrayOfStructs()[0]);
+        CCTK_REAL *AMREX_RESTRICT tau = attribs[StructType::tau].data();                          
+        CCTK_REAL *AMREX_RESTRICT index = attribs[StructType::pixel_number].data(); 
+        CCTK_REAL *AMREX_RESTRICT p_upt = attribs[StructType::p_upt].data();              
+        CCTK_REAL *AMREX_RESTRICT deletion_reasons = attribs[StructType::deletion_reason].data();
 
+        //for each particle in current container (no GPU)
         for (int i = 0; i < np; i++)
         {
             if (particles[i].id() != -1)
@@ -127,7 +140,8 @@ void RaytracingParticlesContainer<StructType>::write_deleted_particle_data(
                         + std::to_string(ln_energy[i]) + "\t"
                         + std::to_string(tau[i]) + "\t"
                         + std::to_string((int)deletion_reasons[i]) + "\t"
-                        + std::to_string(times[i]) + "\n";
+                        + std::to_string(times[i]) + "\t"
+                        + std::to_string(p_upt[i]) + "\n";
         }
     }
 
@@ -139,14 +153,14 @@ long RaytracingParticlesContainer<StructType>::num_particles_out_of_bounds(const
 
     int np_oob = 0.0;
 
-    for (GInX::ParticleIterator<StructType> pti(*this, lev); pti.isValid();
-         ++pti)
+    for (GInX::ParticleIterator<StructType> pti(*this, lev); pti.isValid(); ++pti)
     {   
         const int np = pti.numParticles();
 
         auto *AMREX_RESTRICT particles = &(pti.GetArrayOfStructs()[0]);
 
-        for (int i = 0; i < np; i++) {
+        for (int i = 0; i < np; i++)
+        {
             CCTK_REAL pos[3] = {particles[i].pos(0), particles[i].pos(1), particles[i].pos(2)};
             if (isOutOfBounds(pos, bounds.arr)) {
                 np_oob++;

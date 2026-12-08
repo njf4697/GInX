@@ -5,7 +5,8 @@
  * 
  * Finds metric data used for the photon initialization. Uses the struct \ref Metric defined in \ref RaytracingX.h.
  * \ref interpolateMetricAtPoint() is used most of the time, while \ref fillMetric() is only used when using the
- * \ref extended_camera parameter and the camera is positioned outside the grid.
+ * \ref extended_camera parameter and the camera is positioned outside the grid. For function declarations and information,
+ * see \ref RaytracingX.h.
  */
 
 #include "RaytracingX.h"
@@ -13,22 +14,6 @@
 #include <array>
 #include <mpi.h>
 
-/**
- * \brief Interpolates metric at a given point
- * 
- * This function wraps
- * \link https://einsteintoolkit.org/thornguide/CarpetX/CarpetX/documentation.html#x1-290009 DriverInterpolate \endlink
- * to interpolate the metric quantities at a given point. Only used in camera initialization, but is a useful
- * debugging tool.
- * 
- * @param metric_at_point An empty \ref Metric object that will be filled in with the appropriate data.
- * @param x The $x$ position of the point at which to interpolate the metric. Usually \ref camera_pos "camera_pos[0]"
- * unless used for debugging.
- * @param y The $y$ position of the point at which to interpolate the metric. Usually \ref camera_pos "camera_pos[1]"
- * unless used for debugging.
- * @param z The $z$ position of the point at which to interpolate the metric. Usually \ref camera_pos "camera_pos[2]"
- * unless used for debugging.
- */
 void interpolateMetricAtPoint(CCTK_ARGUMENTS, Metric* metric_at_point, CCTK_REAL x, CCTK_REAL y, CCTK_REAL z) {
     DECLARE_CCTK_ARGUMENTS
     DECLARE_CCTK_PARAMETERS
@@ -84,19 +69,19 @@ void interpolateMetricAtPoint(CCTK_ARGUMENTS, Metric* metric_at_point, CCTK_REAL
       return;
     }
 
-    // Create parameter table for interpolation
+    //create parameter table for interpolation
     const int paramTableHandle = Util_TableCreate(UTIL_TABLE_FLAGS_DEFAULT);
     if (paramTableHandle < 0) {
       CCTK_VERROR("Can't create parameter table: %d", paramTableHandle);
     }
 
-    // Set interpolation order in the parameter table
+    //set interpolation order in the parameter table
     int ierr = Util_TableSetInt(paramTableHandle, 1, "order");
     if (ierr < 0) {
       CCTK_VERROR("Can't set order in parameter table: %d", ierr);
     }
 
-    // Perform the interpolation
+    //perform the interpolation
     ierr = DriverInterpolate(cctkGH, 3, interpHandle, paramTableHandle,
                              coordSystemHandle, nPoints, interpCoordsTypeCode,
                              interpCoords, nInputArrays, inputArrayIndices,
@@ -106,10 +91,10 @@ void interpolateMetricAtPoint(CCTK_ARGUMENTS, Metric* metric_at_point, CCTK_REAL
       CCTK_ERROR("Interpolation error.");
     }
 
-    // Destroy the parameter table
+    //destroy the parameter table
     Util_TableDestroy(paramTableHandle);
 
-    // Send data from rank 0 to all other ranks
+    //send data from rank 0 to all other ranks
     MPI_Datatype mpi_real = (sizeof(CCTK_REAL) == sizeof(double)) ? MPI_DOUBLE : MPI_FLOAT;
     for (int i = 0; i < 10; ++i) {
       MPI_Bcast(metric_[i].data(),
@@ -120,33 +105,11 @@ void interpolateMetricAtPoint(CCTK_ARGUMENTS, Metric* metric_at_point, CCTK_REAL
     }
 
     //fill metric object with interpolated values
-    metric_at_point->alpha = metric_[0].data()[0];
-    metric_at_point->beta_xup = metric_[1].data()[0];
-    metric_at_point->beta_yup = metric_[2].data()[0];
-    metric_at_point->beta_zup = metric_[3].data()[0];
-    metric_at_point->g_xx = metric_[4].data()[0];
-    metric_at_point->g_xy = metric_[5].data()[0];
-    metric_at_point->g_xz = metric_[6].data()[0];
-    metric_at_point->g_yy = metric_[7].data()[0];
-    metric_at_point->g_yz = metric_[8].data()[0];
-    metric_at_point->g_zz = metric_[9].data()[0];
-
-    //\beta_i = \gamma_ij*\beta^j
-    metric_at_point->beta_x = metric_at_point->beta_xup*metric_at_point->g_xx + metric_at_point->beta_yup*metric_at_point->g_xy + metric_at_point->beta_zup*metric_at_point->g_xz;
-    metric_at_point->beta_y = metric_at_point->beta_xup*metric_at_point->g_xy + metric_at_point->beta_yup*metric_at_point->g_yy + metric_at_point->beta_zup*metric_at_point->g_yz;
-    metric_at_point->beta_z = metric_at_point->beta_xup*metric_at_point->g_xz + metric_at_point->beta_yup*metric_at_point->g_yz + metric_at_point->beta_zup*metric_at_point->g_zz;
-
-    //g_{tt}=\alpha^2-\beta_i\beta^i
-    metric_at_point->g_tt = -pow(metric_at_point->alpha,2) + metric_at_point->beta_x*metric_at_point->beta_xup + metric_at_point->beta_y*metric_at_point->beta_yup + metric_at_point->beta_z*metric_at_point->beta_zup; //g_{00}
-
-    metric_at_point->fillInverseMetric(); //get g^{\mu\nu}
+    metric_at_point->generateMetric(metric_[0].data()[0], metric_[1].data()[0], metric_[2].data()[0], metric_[3].data()[0],
+                                    metric_[4].data()[0], metric_[5].data()[0], metric_[6].data()[0], metric_[7].data()[0],
+                                    metric_[8].data()[0], metric_[9].data()[0]);
 } 
 
-/**
- * \brief Fills metric with flat spacetime values
- * 
- * @param metric_at_point An empty \ref Metric object that will be filled in with the appropriate data.
- */
 void fillMetricFlat(CCTK_ARGUMENTS, Metric* metric_at_point) {
     DECLARE_CCTK_ARGUMENTS
     DECLARE_CCTK_PARAMETERS
@@ -155,24 +118,9 @@ void fillMetricFlat(CCTK_ARGUMENTS, Metric* metric_at_point) {
       CCTK_INFO("fillMetricFlat");
     }
 
-    metric_at_point->alpha = 1.0;
-    metric_at_point->beta_xup = 0.0;
-    metric_at_point->beta_yup = 0.0;
-    metric_at_point->beta_zup = 0.0;
-    metric_at_point->g_xx = 1.0;
-    metric_at_point->g_xy = 0.0;
-    metric_at_point->g_xz = 0.0;
-    metric_at_point->g_yy = 1.0;
-    metric_at_point->g_yz = 0.0;
-    metric_at_point->g_zz = 1.0;
-
-    //\beta_i = \gamma_ij*\beta^j
-    metric_at_point->beta_x = 0.0;
-    metric_at_point->beta_y = 0.0;
-    metric_at_point->beta_z = 0.0;
-
-    //g_{tt}=\alpha^2-\beta_i\beta^i
-    metric_at_point->g_tt = -1.0; //g_{00}
-
-    metric_at_point->fillInverseMetric(); //get g^{\mu\nu}
+    metric_at_point->generateMetric(1.0, /* \alpha */
+                                    0.0, 0.0, 0.0, /* \beta^i */
+                                    1.0, 0.0, 0.0, /* \gamma_{ij} */
+                                    0.0, 1.0, 0.0,
+                                    0.0, 0.0, 1.0)
 }

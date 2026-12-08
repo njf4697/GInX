@@ -1,114 +1,53 @@
 #include "RaytracingX.h"
 
-/**
- * \brief Returns \f$g_{\mu\nu} U^\nu V\nu\f$.
- * 
- * @param U Four-vector.
- * 
- * @param V Four-vector.
- * 
- * @param m Metric object containing the metric quantities at the point of interest.
- */
-CCTK_REAL innerProduct(const CCTK_REAL* U, const CCTK_REAL* V, const Metric* m) { //return g_{\mu\nu} U^\nu V\nu
-    return m->g_tt*U[0]*V[0] + m->beta_x*U[1]*V[0] + m->beta_y*U[2]*V[0] + m->beta_z*U[3]*V[0]
-         + m->beta_x*U[0]*V[1] + m->g_xx*U[1]*V[1] + m->g_xy*U[2]*V[1] + m->g_xz*U[3]*V[1]
-         + m->beta_y*U[0]*V[2] + m->g_xy*U[1]*V[2] + m->g_yy*U[2]*V[2] + m->g_yz*U[3]*V[2]
-         + m->beta_z*U[0]*V[3] + m->g_xz*U[1]*V[3] + m->g_yz*U[2]*V[3] + m->g_zz*U[3]*V[3];
+CCTK_REAL innerProduct(const CCTK_REAL* U, const CCTK_REAL* V, const Metric* m) {
+    //g_{\mu\nu} U^\nu V\nu
+    return m->g_tt()  * U[0] * V[0] + m->beta_lx  * U[1] * V[0] + m->beta_ly  * U[2] * V[0] + m->beta_lz  * U[3] *V[0]
+         + m->beta_lx * U[0] * V[1] + m->gamma_xx * U[1] * V[1] + m->gamma_xy * U[2] * V[1] + m->gamma_xz * U[3] *V[1]
+         + m->beta_ly * U[0] * V[2] + m->gamma_xy * U[1] * V[2] + m->gamma_yy * U[2] * V[2] + m->gamma_yz * U[3] *V[2]
+         + m->beta_lz * U[0] * V[3] + m->gamma_xz * U[1] * V[3] + m->gamma_yz * U[2] * V[3] + m->gamma_zz * U[3] *V[3];
 }
 
-/**
- * \brief Gives a four-vector \f$X\f$ that is orthogonal to \f$U\f$, \f$V\f$, and \f$W\f$.
- * Given by \f$X_\rho = \vareps_{\lambda\mu\nu\rho} U^\lambda V^\mu W^\nu\f$, then raising to get \f$X^\rho\f$.
- * 
- * @param X Empty array to store result.
- * 
- * @param U Four-vector.
- * 
- * @param V Four-vector.
- * 
- * @param W Four-vector.
- * 
- * @param m Metric object containing the metric quantities at the point of interest.
- */
-void generalizedCrossProduct(CCTK_REAL* X, const CCTK_REAL* U, const CCTK_REAL* V, const CCTK_REAL* W, const Metric* m) {//
+void generalizedCrossProduct(CCTK_REAL* X, const CCTK_REAL* U, const CCTK_REAL* V, const CCTK_REAL* W, const Metric* m) {
+    //X_\rho=\vareps_{\lambda\mu\nu\rho}U^\lambda V^\mu W^\nu
+
+    //get X with lowered indices
     CCTK_REAL temp[4];
     temp[0] = -U[3]*V[1]*W[2] +  U[2]*V[1]*W[3] +  U[3]*V[2]*W[1] + -U[1]*V[2]*W[3] + -U[2]*V[3]*W[1] +  U[1]*V[3]*W[2];
     temp[1] =  U[3]*V[0]*W[2] + -U[2]*V[0]*W[3] + -U[3]*V[2]*W[0] +  U[0]*V[2]*W[3] +  U[2]*V[3]*W[0] + -U[0]*V[3]*W[2];
     temp[2] = -U[3]*V[0]*W[1] +  U[1]*V[0]*W[3] +  U[3]*V[1]*W[0] + -U[0]*V[1]*W[3] + -U[1]*V[3]*W[0] +  U[0]*V[3]*W[1];
     temp[3] =  U[2]*V[0]*W[1] + -U[1]*V[0]*W[2] + -U[2]*V[1]*W[0] +  U[0]*V[1]*W[2] +  U[1]*V[2]*W[0] + -U[0]*V[2]*W[1];
+
+    //raise indices
     oneFormToVector(X, temp, m);
 }
 
-/**
- * \brief Calculates \f$X^\alpha=X_\beta g^{\alpha\beta}\f$ 
- * 
- * @param X_vector Empty array to store result.
- * 
- * @param X_oneform Oneform with 4 components.
- * 
- * @param m Metric object containing the metric quantities at the point of interest.
- */
 void oneFormToVector(CCTK_REAL* X_vector, const CCTK_REAL* X_oneform, const Metric* m) {
-    X_vector[0] = X_oneform[0]*m->g_upup_tt + X_oneform[1]*m->g_upup_tx + X_oneform[2]*m->g_upup_ty + X_oneform[3]*m->g_upup_tz;
-    X_vector[1] = X_oneform[0]*m->g_upup_tx + X_oneform[1]*m->g_upup_xx + X_oneform[2]*m->g_upup_xy + X_oneform[3]*m->g_upup_xz;
-    X_vector[2] = X_oneform[0]*m->g_upup_ty + X_oneform[1]*m->g_upup_xy + X_oneform[2]*m->g_upup_yy + X_oneform[3]*m->g_upup_yz;
-    X_vector[3] = X_oneform[0]*m->g_upup_tz + X_oneform[1]*m->g_upup_xz + X_oneform[2]*m->g_upup_yz + X_oneform[3]*m->g_upup_zz;
+    //X^\alpha=X_\beta g^{\alpha\beta}
+    X_vector[0] = X_oneform[0]*m->g_uutt + X_oneform[1]*m->g_uutx + X_oneform[2]*m->g_uuty + X_oneform[3]*m->g_uutz;
+    X_vector[1] = X_oneform[0]*m->g_uutx + X_oneform[1]*m->g_uuxx + X_oneform[2]*m->g_uuxy + X_oneform[3]*m->g_uuxz;
+    X_vector[2] = X_oneform[0]*m->g_uuty + X_oneform[1]*m->g_uuxy + X_oneform[2]*m->g_uuyy + X_oneform[3]*m->g_uuyz;
+    X_vector[3] = X_oneform[0]*m->g_uutz + X_oneform[1]*m->g_uuxz + X_oneform[2]*m->g_uuyz + X_oneform[3]*m->g_uuzz;
 }
 
-/**
- * \brief Calculates \f$X_\alpha=X^\beta g_{\alpha\beta}\f$ 
- * 
- * @param X_oneform Empty array to store result.
- * 
- * @param X_vector Four-vector.
- * 
- * @param m Metric object containing the metric quantities at the point of interest.
- */
 void vectorToOneForm(CCTK_REAL* X_oneform, const CCTK_REAL* X_vector, const Metric* m) {
-    X_oneform[0] = X_vector[0]*m->g_tt + X_vector[1]*m->beta_x + X_vector[2]*m->beta_y + X_vector[3]*m->beta_z;
-    X_oneform[1] = X_vector[0]*m->beta_x + X_vector[1]*m->g_xx + X_vector[2]*m->g_xy + X_vector[3]*m->g_xz;
-    X_oneform[2] = X_vector[0]*m->beta_y + X_vector[1]*m->g_xy + X_vector[2]*m->g_yy + X_vector[3]*m->g_yz;
-    X_oneform[3] = X_vector[0]*m->beta_z + X_vector[1]*m->g_xz + X_vector[2]*m->g_yz + X_vector[3]*m->g_zz;
+    //X_\nu = g_{\mu\nu} X^\mu
+    X_oneform[0] = X_vector[0] * m->g_tt()  + X_vector[1] * m->beta_lx  + X_vector[2] * m->beta_ly  + X_vector[3] * m->beta_lz;
+    X_oneform[1] = X_vector[0] * m->beta_lx + X_vector[1] * m->gamma_xx + X_vector[2] * m->gamma_xy + X_vector[3] * m->gamma_xz;
+    X_oneform[2] = X_vector[0] * m->beta_ly + X_vector[1] * m->gamma_xy + X_vector[2] * m->gamma_yy + X_vector[3] * m->gamma_yz;
+    X_oneform[3] = X_vector[0] * m->beta_lz + X_vector[1] * m->gamma_xz + X_vector[2] * m->gamma_yz + X_vector[3] * m->gamma_zz;
 }
 
-/**
- * \brief Calculates \f$X_\alpha=X^\beta g_{\alpha\beta}\f$ 
- * 
- * @param X_oneform Empty array to store result.
- * 
- * @param X_vector Four-vector.
- * 
- * @param metric_arr Array containing the metric quantities at the point of interest. Given by
- * \f g_{00} =  metric_arr[0] \f
- * \f \beta_1 = g_{01} =  metric_arr[1] \f
- * \f \beta_2 = g_{02} =  metric_arr[2] \f
- * \f \beta_3 = g_{03} =  metric_arr[3] \f
- * \f g_{11} =  metric_arr[4] \f
- * \f g_{12} =  metric_arr[5] \f
- * \f g_{13} =  metric_arr[6] \f
- * \f g_{22} =  metric_arr[7] \f
- * \f g_{23} =  metric_arr[8] \f
- * \f g_{33} =  metric_arr[9] \f
- */
-void vectorToOneFormArr(CCTK_REAL* X_oneform, const CCTK_REAL* X_vector, const CCTK_REAL* metric_arr) { //X_\nu = g_{\mu\nu} X^\mu
-    X_oneform[0] = X_vector[0]*metric_arr[G4_tt] + X_vector[1]*metric_arr[G4_tx] + X_vector[2]*metric_arr[G4_ty] + X_vector[3]*metric_arr[G4_tz];
-    X_oneform[1] = X_vector[0]*metric_arr[G4_tx] + X_vector[1]*metric_arr[G4_xx] + X_vector[2]*metric_arr[G4_xy] + X_vector[3]*metric_arr[G4_xz];
-    X_oneform[2] = X_vector[0]*metric_arr[G4_ty] + X_vector[1]*metric_arr[G4_xy] + X_vector[2]*metric_arr[G4_yy] + X_vector[3]*metric_arr[G4_yz];
-    X_oneform[3] = X_vector[0]*metric_arr[G4_tz] + X_vector[1]*metric_arr[G4_xz] + X_vector[2]*metric_arr[G4_yz] + X_vector[3]*metric_arr[G4_zz];
+void vectorToOneFormArr(CCTK_REAL* X_oneform, const CCTK_REAL* X_vector, const CCTK_REAL* metric_arr) {
+    //X_\nu = g_{\mu\nu} X^\mu
+    X_oneform[0] = X_vector[0] * metric_arr[G4_tt] + X_vector[1] * metric_arr[G4_tx] + X_vector[2] * metric_arr[G4_ty] + X_vector[3] * metric_arr[G4_tz];
+    X_oneform[1] = X_vector[0] * metric_arr[G4_tx] + X_vector[1] * metric_arr[G4_xx] + X_vector[2] * metric_arr[G4_xy] + X_vector[3] * metric_arr[G4_xz];
+    X_oneform[2] = X_vector[0] * metric_arr[G4_ty] + X_vector[1] * metric_arr[G4_xy] + X_vector[2] * metric_arr[G4_yy] + X_vector[3] * metric_arr[G4_yz];
+    X_oneform[3] = X_vector[0] * metric_arr[G4_tz] + X_vector[1] * metric_arr[G4_xz] + X_vector[2] * metric_arr[G4_yz] + X_vector[3] * metric_arr[G4_zz];
 }
 
-/**
- * \brief Projects \f$U\f$ onto \f$V\f$. Given by \f$X^\mu = \frac{U \cdot V}{V \cdot V} V^\mu\f$
- * 
- * @param X Empty array to store result.
- * 
- * @param U Four-vector.
- * 
- * @param V Four-vector.
- * 
- * @param m Metric object containing the metric quantities at the point of interest.
- */
 void projectUontoV(CCTK_REAL* X, const CCTK_REAL* U, const CCTK_REAL* V, const Metric* m) {
+    //X^\mu=\frac{U\cdot V}{V\cdot V}V^\mu
     CCTK_REAL r = innerProduct(U, V, m) / innerProduct(V, V, m);
     X[0] = r*V[0];
     X[1] = r*V[1];
@@ -116,53 +55,37 @@ void projectUontoV(CCTK_REAL* X, const CCTK_REAL* U, const CCTK_REAL* V, const M
     X[3] = r*V[3];
 }
 
-/**
- * \brief Normalizes \f$X\f$. Given by \f$X_{norm}^\mu = \frac{X^\mu}{\sqrt{X \cdot X}}\f$
- * 
- * @param X_norm Empty array to store result.
- * 
- * @param X Four-vector.
- * 
- * @param m Metric object containing the metric quantities at the point of interest.
- */
 void normalize(CCTK_REAL* X_norm, const CCTK_REAL* X, const Metric* m) { 
+    //X\cdot X}
     CCTK_REAL mag2 = innerProduct(X, X, m);
-    CCTK_REAL mag = (mag2 > 0) ? sqrt(mag2) : sqrt(-mag2);
-    X_norm[0] = X[0] / mag;
-    X_norm[1] = X[1] / mag;
-    X_norm[2] = X[2] / mag;
-    X_norm[3] = X[3] / mag;
+    //do sqrt and inv
+    CCTK_REAL inv_mag = 1.0/sqrt(mag2);
+
+    //scale by mag
+    X_norm[0] = X[0] * inv_mag;
+    X_norm[1] = X[1] * inv_mag;
+    X_norm[2] = X[2] * inv_mag;
+    X_norm[3] = X[3] * inv_mag;
 }
 
-/**
- * \brief Gets the time-component of the Four-velocity for a massive particle (i.e. the camera). This is done so the 
- * camera velocity can be defined by the x, y, and z components only, and thus matches the other camera quantities with
- * the number of components specified.
- * 
- * \f g_{\mu\nu} v^\mu v^\nu = -1 \f gives a quadratic equation for \f$v^0\f$ if \f$v^1\f$, \f$v^2\f$, and \f$v^3\f$ are known.
- * \f g_{00} v^0 v^0 + 2v^0 (g_{01} v^1 + g_{02} v^2 + g_{03} v^3) + (g_{ij}) + 1 = 0 \f
- * \f g_{00} v^0 v^0 + 2v^0 (g_{01} v^1 + g_{02} v^2 + g_{03} v^3) + (g_{ij}) + 1 = 0 \f
- * \f Ax^2 + Bx + C = 0 \f
- * \f A = g_{00} \f
- * \f B = 2(g_{01} v^1 + g_{02} v^2 + g_{03} v^3) \f
- * \f C = g_{11} (v^1)^2 + 2g_{12} v^1v^2 + 2g_{13} v^1v^3 + g_{22}(v^2)^2 + 2g_{23} v^2v^3 + g_{33}(v^3)^2 + 1\f
- * 
- * @param X_norm Empty array to store result.
- * 
- * @param X Four-vector.
- * 
- * @param m Metric object containing the metric quantities at the point of interest.
- */
-CCTK_REAL getTimeComponentOf4Velocity(const CCTK_REAL vx, const CCTK_REAL vy, const CCTK_REAL vz, Metric* m) { //from knowing v^1, v^2, v^3 and having v \cdot v = -1, find v^0
-    CCTK_REAL A = m->g_tt;
-    CCTK_REAL B = 2*(m->beta_x*vx + m->beta_y*vy + m->beta_z*vz);
-    CCTK_REAL C = m->g_xx*vx*vx + 2*m->g_xy*vx*vy + 2*m->g_xz*vx*vz +
-                                   m->g_yy*vy*vy + 2*m->g_yz*vy*vz +
-                                                    m->g_zz*vz*vz + 1;
+CCTK_REAL getTimeComponentOf4Velocity(const CCTK_REAL vx, const CCTK_REAL vy, const CCTK_REAL vz, Metric* m) {
+    //from knowing v^1, v^2, v^3 and having v \cdot v = -1, find v^0
+    //g_{\mu\nu} v^\mu v^\nu = -1
+    //g_{00} v^0 v^0 + 2v^0 (g_{01} v^1 + g_{02} v^2 + g_{03} v^3) + (g_{ij}) + 1 = 0
+    //A\xi^2 + B\xi + C = 0
+    //$\xi=v^0$, $A = g_{00}
+    CCTK_REAL A = m->g_tt();
+    //B = 2(g_{01} v^1 + g_{02} v^2 + g_{03} v^3)
+    CCTK_REAL B = 2*(m->beta_lx*vx + m->beta_ly*vy + m->beta_lz*vz);
+    //C = g_{11} (v^1)^2 + 2g_{12} v^1v^2 + 2g_{13} v^1v^3 + g_{22}(v^2)^2 + 2g_{23} v^2v^3 + g_{33}(v^3)^2 + 1
+    CCTK_REAL C = m->gamma_xx*vx*vx + 2*m->gamma_xy*vx*vy + 2*m->gamma_xz*vx*vz +
+                                        m->gamma_yy*vy*vy + 2*m->gamma_yz*vy*vz +
+                                                              m->gamma_zz*vz*vz + 1;
+    //quadratic formula
     CCTK_REAL v0 = (-B - sqrt(B*B - 4*A*C))/(2*A);
     CCTK_REAL v[4] = {v0, vx, vy, vz};
 
-    //The root with v0>0 is the physical solution
+    //The root with v0>0 is the physical solution, check g_{\mu\nu} v^\mu v^\nu = -1
     if (innerProduct(v, v, m) + 1 < 0.00001 && v0 > 0) {
         return v0;
     }
@@ -176,14 +99,6 @@ CCTK_REAL getTimeComponentOf4Velocity(const CCTK_REAL vx, const CCTK_REAL vy, co
     return -1;
 }
 
-/**
- * \brief This routine performs the Gram-Schmidt Process on the camera velocity, facing direction, and up direction to construct
- * an orthonormal basis for the camera.
- * 
- * @param e0, e1, e2, e3 Empty arrays to store output in.
- * 
- * @param metric Metric quantities at camera in struct defined in RaytracingX.h.
- */
 void gramSchmidtProcess(CCTK_ARGUMENTS, CCTK_REAL* e0, CCTK_REAL* e1, CCTK_REAL* e2, CCTK_REAL* e3, Metric* metric) { //use Gram-Schmidt Process to turn e0, e1, e2, and e3 into orthonormal vectors for the camera's POV (see https://arxiv.org/pdf/1410.7775)
     DECLARE_CCTK_ARGUMENTS
     DECLARE_CCTK_PARAMETERS
@@ -220,7 +135,7 @@ void gramSchmidtProcess(CCTK_ARGUMENTS, CCTK_REAL* e0, CCTK_REAL* e1, CCTK_REAL*
 
     generalizedCrossProduct(e3, e0, e1, e2, metric); //e3 is an normalized vector orthogonal to e0, e1, e2, e3, and gives a unit vector in the direction from the center of the camera to the center of the right edge.
 
-    //Check that each vector is orthogonal to others.
+    //check that each vector is orthogonal to others.
     bool error = false;
     error |= !(abs(innerProduct(e0, e1, metric)) < 0.001);
     error |= !(abs(innerProduct(e0, e2, metric)) < 0.001);
@@ -232,11 +147,11 @@ void gramSchmidtProcess(CCTK_ARGUMENTS, CCTK_REAL* e0, CCTK_REAL* e1, CCTK_REAL*
 }
 
 void invertSpatialMetricArr(CCTK_REAL* gamma_inv, const CCTK_REAL* metric_arr) {
-    const CCTK_REAL inv_det_gamma = 1.0 / (metric_arr[G4_xx] * metric_arr[G4_yy] * metric_arr[G4_zz] +
-                                        2. * metric_arr[G4_xy] * metric_arr[G4_xz] * metric_arr[G4_yz] -
-                                        metric_arr[G4_xz] * metric_arr[G4_xz] * metric_arr[G4_yy] -
-                                        metric_arr[G4_yz] * metric_arr[G4_yz] * metric_arr[G4_xx] -
-                                        metric_arr[G4_xy] * metric_arr[G4_xy] * metric_arr[G4_zz]);
+    const CCTK_REAL inv_det_gamma = 1.0 / (        metric_arr[G4_xx] * metric_arr[G4_yy] * metric_arr[G4_zz]
+                                           + 2.0 * metric_arr[G4_xy] * metric_arr[G4_xz] * metric_arr[G4_yz]
+                                           -       metric_arr[G4_xz] * metric_arr[G4_xz] * metric_arr[G4_yy]
+                                           -       metric_arr[G4_yz] * metric_arr[G4_yz] * metric_arr[G4_xx]
+                                           -       metric_arr[G4_xy] * metric_arr[G4_xy] * metric_arr[G4_zz]);
 
     gamma_inv[G3_xx] = (metric_arr[G4_yy] * metric_arr[G4_zz] - metric_arr[G4_yz] * metric_arr[G4_yz]) * inv_det_gamma;
     gamma_inv[G3_xy] = (metric_arr[G4_yz] * metric_arr[G4_xz] - metric_arr[G4_xy] * metric_arr[G4_zz]) * inv_det_gamma;
@@ -244,27 +159,6 @@ void invertSpatialMetricArr(CCTK_REAL* gamma_inv, const CCTK_REAL* metric_arr) {
     gamma_inv[G3_yy] = (metric_arr[G4_xx] * metric_arr[G4_zz] - metric_arr[G4_xz] * metric_arr[G4_xz]) * inv_det_gamma;
     gamma_inv[G3_yz] = (metric_arr[G4_xz] * metric_arr[G4_xy] - metric_arr[G4_xx] * metric_arr[G4_yz]) * inv_det_gamma;
     gamma_inv[G3_zz] = (metric_arr[G4_xx] * metric_arr[G4_yy] - metric_arr[G4_xy] * metric_arr[G4_xy]) * inv_det_gamma;
-}
-
-CCTK_REAL spatialInnerProductArr(const CCTK_REAL* V3_oneform, const CCTK_REAL* metric_arr) {
-    CCTK_REAL gamma_inv[6];
-    invertSpatialMetricArr(gamma_inv, metric_arr);
-
-    return V3_oneform[0] * V3_oneform[0] * gamma_inv[G3_xx] +
-            V3_oneform[1] * V3_oneform[1] * gamma_inv[G3_yy] +
-            V3_oneform[2] * V3_oneform[2] * gamma_inv[G3_zz] +
-            2.0 * V3_oneform[0] * V3_oneform[1] * gamma_inv[G3_xy] +
-            2.0 * V3_oneform[0] * V3_oneform[2] * gamma_inv[G3_xz] +
-            2.0 * V3_oneform[1] * V3_oneform[2] * gamma_inv[G3_yz];
-}
-
-void oneformToVectorSpatial(CCTK_REAL* V3_vector, const CCTK_REAL* V3_oneform, const CCTK_REAL* metric_arr) {
-    CCTK_REAL gamma_inv[6];
-    invertSpatialMetricArr(gamma_inv, metric_arr);
-
-    V3_vector[0] = V3_oneform[0] * gamma_inv[G3_xx] + V3_oneform[1] * gamma_inv[G3_xy] + V3_oneform[2] * gamma_inv[G3_xz];
-    V3_vector[1] = V3_oneform[0] * gamma_inv[G3_xy] + V3_oneform[1] * gamma_inv[G3_yy] + V3_oneform[2] * gamma_inv[G3_yz];
-    V3_vector[2] = V3_oneform[0] * gamma_inv[G3_xz] + V3_oneform[1] * gamma_inv[G3_yz] + V3_oneform[2] * gamma_inv[G3_zz];
 }
 
 bool isOutOfBounds(const CCTK_REAL* pos, const CCTK_REAL* bounds_arr) {
@@ -280,43 +174,54 @@ bool rayBoxIntersection(
     CCTK_REAL& tmin,
     CCTK_REAL& tmax)
 {
+    //x_{ray}+v_{ray}t=x_{intersection}
+    //x_{ray} being ray_origin and v_{ray} being ray_direction
+
+    //initialize time of intersection
     tmin = -INFINITY;
     tmax = INFINITY;
 
+    //for each dimention
     for (int i = 0; i < 3; ++i) {
 
+        //get the x and v for that dimension
         CCTK_REAL origin = ray_origin[i];
         CCTK_REAL dir    = ray_direction[i];
 
+        //get where the bounds are
         CCTK_REAL bmin = bounds[2*i];
         CCTK_REAL bmax = bounds[2*i + 1];
 
-        // Handle rays parallel to the slab.
+        //handle rays parallel to the slab
         if (dir == 0.0) {
+            //if outside the box
             if (origin < bmin || origin > bmax)
                 return false;
-
             continue;
         }
 
         CCTK_REAL invDir = 1.0 / dir;
 
+        //get times of intersection
         CCTK_REAL t1 = (bmin - origin) * invDir;
         CCTK_REAL t2 = (bmax - origin) * invDir;
 
+        //make sure times correspond correctly
         if (t1 > t2) {
             CCTK_REAL temp = t1;
             t1 = t2;
             t2 = temp;
         }
 
+        //update times
         tmin = fmax(tmin, t1);
         tmax = fmin(tmax, t2);
 
+        //no intersection
         if (tmin > tmax)
             return false;
     }
 
-    // Intersection must be in front of the ray.
+    //intersection must be in front of the ray, if both negative, no intersection
     return tmax >= 0.0;
 }

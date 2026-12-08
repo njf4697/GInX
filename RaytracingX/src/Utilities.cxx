@@ -90,6 +90,8 @@ CCTK_REAL getTimeComponentOf4Velocity(const CCTK_REAL vx, const CCTK_REAL vy, co
         CCTK_VERROR("RaytracingX: Problem encountered with calculating the time component of the camera's 4-velocity from the 3-velocity: det=%f", B*B-4*A*C);
     }
 
+    fprintf(stderr, "%f\n", innerProduct(v, v, m));
+
     //The root with v0>0 is the physical solution, check g_{\mu\nu} v^\mu v^\nu = -1
     if (fabs(innerProduct(v, v, m)) + 1 < 0.00001 && v0 > 0) {
         return v0;

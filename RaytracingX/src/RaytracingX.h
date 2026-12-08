@@ -340,7 +340,7 @@ struct Metric {
      * 
      * \return $-\alpha^2+\beta_k\beta^k$
      */
-    CCTK_REAL g_tt()
+    CCTK_REAL g_tt() const
     { 
         return -pow(alpha, 2) + beta_x*beta_lx + beta_y*beta_ly + beta_z*beta_lz;
     }
@@ -359,7 +359,7 @@ struct Metric {
      * 
      * \return $1/\det{\gamma}$
      */
-    CCTK_REAL inv_det_gamma()
+    CCTK_REAL inv_det_gamma() const
     {
         return 1.0/(       gamma_xx * gamma_yy * gamma_zz
                     +2.0 * gamma_xy * gamma_xz * gamma_yz
@@ -381,7 +381,7 @@ struct Metric {
     {
         //\gamma^{ij}
         CCTK_REAL gamma_uu[6];
-        fillArraySpatialInverse(gamma_uu);
+        fillArrSpatialInvMetric(gamma_uu);
 
         //g^{tt}=-1/\alpha^2
         g_uutt = -1/(pow(alpha,2));
@@ -392,12 +392,12 @@ struct Metric {
         g_uutz = -g_uutt*beta_z;
 
         //g^{ij}=\gamma^{ij}-\beta^i\beta^j/\alpha^2=\gamma^{ij}-g^{ti}\beta^j
-        g_uuxx = gamma_uuxx-g_uutx*beta_x;
-        g_uuxy = gamma_uuxy-g_uutx*beta_y;
-        g_uuxz = gamma_uuxz-g_uutx*beta_z;
-        g_uuyy = gamma_uuyy-g_uuty*beta_y;
-        g_uuyz = gamma_uuyz-g_uuty*beta_z;
-        g_uuzz = gamma_uuzz-g_uutz*beta_z;
+        g_uuxx = gamma_uu[G3_xx]-g_uutx*beta_x;
+        g_uuxy = gamma_uu[G3_xy]-g_uutx*beta_y;
+        g_uuxz = gamma_uu[G3_xz]-g_uutx*beta_z;
+        g_uuyy = gamma_uu[G3_yy]-g_uuty*beta_y;
+        g_uuyz = gamma_uu[G3_yz]-g_uuty*beta_z;
+        g_uuzz = gamma_uu[G3_zz]-g_uutz*beta_z;
     }
 
     /**
@@ -418,11 +418,11 @@ struct Metric {
      */
     std::string to_string() {
         return "alpha: " + std::to_string(alpha) + "\n" +
-               "beta: (" + std::to_string(beta_xup) + ", " + std::to_string(beta_yup) + ", " + std::to_string(beta_zup) + ")\n" +
-               "metric: " + std::to_string(g_tt()) + ", " + std::to_string(beta_x) + ", " + std::to_string(beta_y) + ", " + std::to_string(beta_z) + "\n" +
-               "        " + std::to_string(beta_x) + ", " + std::to_string(g_xx) + ", " + std::to_string(g_xy) + ", " + std::to_string(g_xz) + "\n" +
-               "        " + std::to_string(beta_y) + ", " + std::to_string(g_xy) + ", " + std::to_string(g_yy) + ", " + std::to_string(g_yz) + "\n" +
-               "        " + std::to_string(beta_z) + ", " + std::to_string(g_xz) + ", " + std::to_string(g_yz) + ", " + std::to_string(g_zz) + "\n";
+               "beta: (" + std::to_string(beta_x) + ", " + std::to_string(beta_y) + ", " + std::to_string(beta_z) + ")\n" +
+               "metric: " + std::to_string(g_tt() ) + ", " + std::to_string(beta_lx ) + ", " + std::to_string(beta_ly ) + ", " + std::to_string(beta_lz ) + "\n" +
+               "        " + std::to_string(beta_lx) + ", " + std::to_string(gamma_xx) + ", " + std::to_string(gamma_xy) + ", " + std::to_string(gamma_xz) + "\n" +
+               "        " + std::to_string(beta_ly) + ", " + std::to_string(gamma_xy) + ", " + std::to_string(gamma_yy) + ", " + std::to_string(gamma_yz) + "\n" +
+               "        " + std::to_string(beta_lz) + ", " + std::to_string(gamma_xz) + ", " + std::to_string(gamma_yz) + ", " + std::to_string(gamma_zz) + "\n";
     }
 
     /**
@@ -471,7 +471,7 @@ struct Metric {
      * @param arr Length 6 array for output values to be filled into.
      */
     void fillArrSpatialInvMetric(CCTK_REAL* arr) {
-        const CCTK_REAL inv_det_g = inv_det_gamma()
+        const CCTK_REAL inv_det_g = inv_det_gamma();
         arr[G3_xx] = (gamma_yy*gamma_zz-gamma_yz*gamma_yz)*inv_det_g;
         arr[G3_xy] = (gamma_xz*gamma_yz-gamma_xy*gamma_zz)*inv_det_g;
         arr[G3_xz] = (gamma_xy*gamma_yz-gamma_yy*gamma_xz)*inv_det_g;
@@ -488,10 +488,10 @@ struct Metric {
      * @param arr Length 10 array for output values to be filled into.
      */
     void fillArrMetric(CCTK_REAL* arr) {
-        arr[G4_tt] = g_tt; arr[G4_tx] = beta_x; arr[G4_ty] = beta_y; arr[G4_tz] = beta_z;
-                           arr[G4_xx] = g_xx;   arr[G4_xy] = g_xy;   arr[G4_xz] = g_xz;
-                                                arr[G4_yy] = g_yy;   arr[G4_yz] = g_yz;
-                                                                     arr[G4_zz] = g_zz;
+        arr[G4_tt] = g_tt(); arr[G4_tx] = beta_x; arr[G4_ty] = beta_y; arr[G4_tz] = beta_z;
+                             arr[G4_xx] = g_xx;   arr[G4_xy] = g_xy;   arr[G4_xz] = g_xz;
+                                                  arr[G4_yy] = g_yy;   arr[G4_yz] = g_yz;
+                                                                       arr[G4_zz] = g_zz;
     }
 
     /**
@@ -620,7 +620,7 @@ void oneFormToVector(
  * @param m Metric object containing the metric quantities at the point of interest.
  */
 void vectorToOneForm(
-    CTK_REAL* X_oneform,
+    CCTK_REAL* X_oneform,
     const CCTK_REAL* X_vector,
     const Metric* m);
 

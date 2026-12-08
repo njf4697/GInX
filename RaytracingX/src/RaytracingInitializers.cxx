@@ -2,11 +2,12 @@
  * \file RaytracingInitializers.cxx
  * \brief Contains the code necessary to initialize photons via a camera
  *
- * This file contains the necessary code to initialize the photons via the camera specified by user via the given parameters. The particles that are created
+ * This file contains the necessary, non-templated code to initialize the photons via the camera specified by user via the given parameters. The particles that are created
  * do so based on the fields in the \ref RaytracingPhotonsData struct.
  * 
  * \see RaytracingContainer.hxx
  * \see RaytracingEvolution.hxx
+ * \see RaytracingInitializers.tpp
  */
 
 #include "RaytracingContainer.hxx"

@@ -179,6 +179,8 @@ void RaytracingParticlesContainer<StructType>::evolve_kn(
         //needed for GPU
         auto self = this;
 
+        fprintf(stderr, "(%f, %f, %f), (%f, %f, %f)", UNPACK6V(bounds.get()));
+
         amrex::ParallelFor(np, [=] AMREX_GPU_DEVICE(int i) noexcept
         {
             SKIP_DELETED_PARTICLES

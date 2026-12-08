@@ -137,10 +137,10 @@ void gramSchmidtProcess(CCTK_ARGUMENTS, CCTK_REAL* e0, CCTK_REAL* e1, CCTK_REAL*
 
     //check that each vector is orthogonal to others.
     bool error = false;
-    fprintf("e0: (%f, %f, %f, %f)\n", UNPACK4V(e0));
-    fprintf("e1: (%f, %f, %f, %f)\n", UNPACK4V(e1));
-    fprintf("e2: (%f, %f, %f, %f)\n", UNPACK4V(e2));
-    fprintf("e3: (%f, %f, %f, %f)\n", UNPACK4V(e3));
+    fprintf(stderr, "e0: (%f, %f, %f, %f)\n", UNPACK4V(e0));
+    fprintf(stderr, "e1: (%f, %f, %f, %f)\n", UNPACK4V(e1));
+    fprintf(stderr, "e2: (%f, %f, %f, %f)\n", UNPACK4V(e2));
+    fprintf(stderr, "e3: (%f, %f, %f, %f)\n", UNPACK4V(e3));
     error |= !(abs(innerProduct(e0, e1, metric)) < 0.001);
     error |= !(abs(innerProduct(e0, e2, metric)) < 0.001);
     error |= !(abs(innerProduct(e0, e3, metric)) < 0.001);

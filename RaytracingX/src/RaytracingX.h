@@ -453,8 +453,8 @@ struct Metric {
         arr[G3_xx] = (gamma_yy*gamma_zz-gamma_yz*gamma_yz)*inv_det_g;
         arr[G3_xy] = (gamma_xz*gamma_yz-gamma_xy*gamma_zz)*inv_det_g;
         arr[G3_xz] = (gamma_xy*gamma_yz-gamma_yy*gamma_xz)*inv_det_g;
-        arr[G3_xx] = (gamma_xx*gamma_zz-gamma_xz*gamma_xz)*inv_det_g;
-        arr[G3_yy] = (gamma_xz*gamma_xy-gamma_xx*gamma_yz)*inv_det_g;
+        arr[G3_yy] = (gamma_xx*gamma_zz-gamma_xz*gamma_xz)*inv_det_g;
+        arr[G3_yz] = (gamma_xz*gamma_xy-gamma_xx*gamma_yz)*inv_det_g;
         arr[G3_zz] = (gamma_xx*gamma_yy-gamma_xy*gamma_xy)*inv_det_g;
     }
 

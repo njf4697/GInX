@@ -85,13 +85,18 @@ CCTK_REAL getTimeComponentOf4Velocity(const CCTK_REAL vx, const CCTK_REAL vy, co
     CCTK_REAL v0 = (-B - sqrt(B*B - 4*A*C))/(2*A);
     CCTK_REAL v[4] = {v0, vx, vy, vz};
 
+    if (B*B-4*A*C < 0)
+    {
+        CCTK_VERROR("RaytracingX: Problem encountered with calculating the time component of the camera's 4-velocity from the 3-velocity");
+    }
+
     //The root with v0>0 is the physical solution, check g_{\mu\nu} v^\mu v^\nu = -1
-    if (innerProduct(v, v, m) + 1 < 0.00001 && v0 > 0) {
+    if (fabs(innerProduct(v, v, m)) + 1 < 0.00001 && v0 > 0) {
         return v0;
     }
     v0 = (-B + sqrt(B*B - 4*A*C))/(2*A);
     v[0] = v0;
-    if (innerProduct(v, v, m) + 1 < 0.00001 && v0 > 0) {
+    if (fabs(innerProduct(v, v, m)) + 1 < 0.00001 && v0 > 0) {
         return v0;
     }
     

@@ -13,7 +13,7 @@
  * \see RaytracingContainer
  * \see evolve_kn()
  */
-#include "RaytracingInitializers.hxx"
+#include "RaytracingContainer.hxx"
 #include <driver.hxx>
 
 using ParticleData = RaytracingX::RaytracingPhotonsData;

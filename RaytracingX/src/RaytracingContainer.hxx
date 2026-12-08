@@ -731,5 +731,6 @@ CCTK_REAL check_camera_direction(
 #include "RaytracingContainerUtils.tpp"
 #include "RaytracingContainerManagers.tpp"
 #include "RaytracingContainerRK4.tpp"
+#include "RaytracingInitializers.tpp"
 
 #endif

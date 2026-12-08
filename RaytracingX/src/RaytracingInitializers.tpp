@@ -1,5 +1,5 @@
 /**
- * \file RaytracingInitializers.cxx
+ * \file RaytracingInitializers.tpp
  * \brief Contains the code necessary to initialize photons via a camera
  *
  * This file contains the necessary code to initialize the photons via the camera specified by user via the given parameters. The particles that are created

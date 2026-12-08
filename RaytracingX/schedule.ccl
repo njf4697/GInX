@@ -88,7 +88,17 @@ SCHEDULE GROUP RaytracingX_Evol AT CCTK_EVOL # ---------------------------------
 {
 } "Evolve raytracing particles"
 
-SCHEDULE ParticlesRedistribute AS ParticlesRedistributePrestep IN RaytracingX_Evol
+if (output_final_data)
+{
+  SCHEDULE ParticlesPrintFinalData AS ParticlesPrintFinalDataINIT IN RaytracingX_Evol  BEFORE ParticlesRedistributePrestep
+  {
+    LANG: C
+    OPTIONS: global
+    READS: RaytracingX_scalars
+  } "Output particle data if particle was terminated, catch before initial regridding"
+}
+
+SCHEDULE ParticlesRedistribute AS ParticlesRedistributePrestep IN RaytracingX_Evol 
 {
   LANG: C
   OPTIONS: global

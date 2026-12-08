@@ -7,7 +7,7 @@
  */
 
 #include "RaytracingContainer.hxx"
-#include "AST_Spacetime.hxx"
+#include "AST_Spacetime_SetMetric.hxx"
 
 //debugging macros
 #ifndef VERBOSE
@@ -65,9 +65,9 @@ extern "C" void SetRaytracingInitialTime(CCTK_ARGUMENTS)
  * \brief Sets the metric to the value in \ref RX_time
  * 
  * Sets the metric to the value in \ref RX_time. A wrapper for
- * \ref SetMetric from AnalyticalSpacetimeX.
+ * \ref SetMetricHelper from AnalyticalSpacetimeX.
  * 
- * \see SetMetric
+ * \see SetMetricHelper
  */
 extern "C" void SetMetric(CCTK_ARGUMENTS)
 {
@@ -80,16 +80,16 @@ extern "C" void SetMetric(CCTK_ARGUMENTS)
   if (cctk_iteration > 0 && fast_light) { return; }
   //if (num_photons == 0) { return; } is missing so it still runs during regridding
 
-  AnalyticalSpacetimeX::SetMetric(CCTK_PASS_CTOC, *RX_time);
+  AnalyticalSpacetimeX::SetMetricHelper(CCTK_PASS_CTOC, *RX_time);
 }
 
 /**
  * \brief Sets the metric to the value in \ref RX_time plus half \ref RX_dt
  * 
  * Sets the metric to the value in \ref RX_time. A wrapper for
- * \ref SetMetric from AnalyticalSpacetimeX.
+ * \ref SetMetricHelper from AnalyticalSpacetimeX.
  * 
- * \see SetMetric
+ * \see SetMetricHelper
  */
 extern "C" void SetMetricPlusHalfDeltaTime(CCTK_ARGUMENTS)
 {
@@ -100,16 +100,16 @@ extern "C" void SetMetricPlusHalfDeltaTime(CCTK_ARGUMENTS)
 
   if (num_photons == 0) { return; }
 
-  AnalyticalSpacetimeX::SetMetric(CCTK_PASS_CTOC, *RX_time + 0.5* *RX_dt);
+  AnalyticalSpacetimeX::SetMetricHelper(CCTK_PASS_CTOC, *RX_time + 0.5* *RX_dt);
 }
 
 /**
  * \brief Sets the metric to the value in \ref RX_time plus \ref RX_dt
  * 
  * Sets the metric to the value in \ref RX_time. A wrapper for
- * \ref SetMetric from AnalyticalSpacetimeX.
+ * \ref SetMetricHelper from AnalyticalSpacetimeX.
  * 
- * \see SetMetric
+ * \see SetMetricHelper
  */
 extern "C" void SetMetricPlusDeltaTime(CCTK_ARGUMENTS)
 {
@@ -120,7 +120,7 @@ extern "C" void SetMetricPlusDeltaTime(CCTK_ARGUMENTS)
 
   if (num_photons == 0) { return; }
 
-  AnalyticalSpacetimeX::SetMetric(CCTK_PASS_CTOC, *RX_time + *RX_dt);
+  AnalyticalSpacetimeX::SetMetricHelper(CCTK_PASS_CTOC, *RX_time + *RX_dt);
 }
 
 /**
@@ -128,9 +128,9 @@ extern "C" void SetMetricPlusDeltaTime(CCTK_ARGUMENTS)
  * 
  * Sets the values stored in AnalyticalSpacetimeX::BH_PN_Trajectories to
  * those read in from the trajectory file. A wrapper for
- * \ref SetPositions from AnalyticalSpacetimeX.
+ * \ref SetPositionsHelper from AnalyticalSpacetimeX.
  * 
- * \see SetPositions
+ * \see SetPositionsHelper
  */
 extern "C" void SetPositions(CCTK_ARGUMENTS)
 {
@@ -142,7 +142,7 @@ extern "C" void SetPositions(CCTK_ARGUMENTS)
   //ensure it only happends during initialization if fast_light is true
   if (cctk_iteration > 0 && fast_light) { return; }
 
-  AnalyticalSpacetimeX::SetPositions(CCTK_PASS_CTOC, *RX_time);
+  AnalyticalSpacetimeX::SetPositionsHelper(CCTK_PASS_CTOC, *RX_time);
 }
 
 /**
@@ -150,12 +150,12 @@ extern "C" void SetPositions(CCTK_ARGUMENTS)
  * 
  * Sets the center of the refinement levels stored in BoxInBox::position_i[0-1]
  * for i in x, y, and z, to the values stored in AnalyticalSpacetimeX::BH_PN_Trajectories.
- * A wrapper for \ref MoveGrids from AnalyticalSpacetimeX.
+ * A wrapper for \ref MoveGridsHelper from AnalyticalSpacetimeX.
  * 
  * <b> This does not move the grids, that is done through CarpetX. Ensure 
  * CarpetX::regrid_every>0 to move the grid.</b>
  * 
- * \see MoveGrids
+ * \see MoveGridsHelper
  */
 extern "C" void MoveGrids(CCTK_ARGUMENTS)
 {
@@ -167,5 +167,5 @@ extern "C" void MoveGrids(CCTK_ARGUMENTS)
   //ensure it only happends during initialization if fast_light is true
   if (cctk_iteration > 0 && fast_light) { return; }
 
-  MoveGrids(CCTK_PASS_CTOC);
+  MoveGridsHelper(CCTK_PASS_CTOC);
 }

@@ -10,4 +10,4 @@ USES INCLUDE HEADER: Photons.hxx
 USES INCLUDE HEADER: BaseParticlesContainer.hxx
 USES INCLUDE HEADER: ParticlesContainer.hxx
 
-USES INCLUDE HEADER: AST_Spacetime.hxx
+USES INCLUDE HEADER: AST_Spacetime_SetMetric.hxx

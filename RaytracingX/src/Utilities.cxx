@@ -115,7 +115,11 @@ void gramSchmidtProcess(CCTK_ARGUMENTS, CCTK_REAL* e0, CCTK_REAL* e1, CCTK_REAL*
     CCTK_REAL u2[4];
     CCTK_REAL v1[4] = {0, camera_point[0], camera_point[1], camera_point[2]}; //v1 is camera pointing direciton.
     CCTK_REAL v2[4] = {0, camera_up[0], camera_up[1], camera_up[2]}; //v2 is camera up direction.
-    
+
+    fprintf(stderr, metric->to_string().c_str());
+    fprintf(stderr, "u0: (%f, %f, %f, %f)\n", UNPACK4V(u0));
+    fprintf(stderr, "u1: (%f, %f, %f, %f)\n", UNPACK4V(u1));
+    fprintf(stderr, "u2: (%f, %f, %f, %f)\n", UNPACK4V(u2));
 
     CCTK_REAL projv1_onto_u0[4];
     projectUontoV(projv1_onto_u0, v1, u0, metric);
@@ -141,11 +145,6 @@ void gramSchmidtProcess(CCTK_ARGUMENTS, CCTK_REAL* e0, CCTK_REAL* e1, CCTK_REAL*
 
     //check that each vector is orthogonal to others.
     bool error = false;
-    fprintf(stderr, metric->to_string().c_str());
-    fprintf(stderr, "u0: (%f, %f, %f, %f)\n", UNPACK4V(u0));
-    fprintf(stderr, "u1: (%f, %f, %f, %f)\n", UNPACK4V(u1));
-    fprintf(stderr, "u2: (%f, %f, %f, %f)\n", UNPACK4V(u2));
-    fprintf(stderr, "u3: (%f, %f, %f, %f)\n", UNPACK4V(e3));
     error |= !(abs(innerProduct(e0, e1, metric)) < 0.001);
     error |= !(abs(innerProduct(e0, e2, metric)) < 0.001);
     error |= !(abs(innerProduct(e0, e3, metric)) < 0.001);

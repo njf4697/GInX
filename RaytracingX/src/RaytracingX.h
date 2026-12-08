@@ -226,13 +226,13 @@ namespace RaytracingX
  * or by filling in an array passed to them:
  * @li \ref fillArrMetric() fills a passed-in array with $g_{\mu\nu}$.
  * @li \ref fillArrInvMetric() fills a passed-in array with $g^{\mu\nu}$.
- * @li \ref fillArrSpatialMetric() fills a passed-in array with $\gamma_{\mu\nu}$.
- * @li \ref fillArrInvSpatialMetric() fills a passed-in array with $\gamma_{\mu\nu}$.
+ * @li \ref fillArrSpatialMetric() fills a passed-in array with $\gamma_{ij}$.
+ * @li \ref fillArrInvSpatialMetric() fills a passed-in array with $\gamma^{ij}$.
  * 
  * There are also functions to convert them to strings for debugging purposes, meant
  * to be used as
  * 
- * fprintf(stderr, metric.to_string());
+ * fprintf(stderr, metric.to_string().c_str());
  * 
  * For the spatial metric, the following indices apply (see \ref three_metric_macros "3-Metric Macros"):
  * @li gamma[0] corresponds to g_xx.
@@ -394,7 +394,8 @@ struct Metric {
      * 
      * \return The metric as a string
      */
-    std::string to_string() {
+    std::string to_string() const
+    {
         return "alpha: " + std::to_string(alpha) + "\n" +
                "beta: (" + std::to_string(beta_x) + ", " + std::to_string(beta_y) + ", " + std::to_string(beta_z) + ")\n" +
                "metric: " + std::to_string(g_tt() ) + ", " + std::to_string(beta_lx ) + ", " + std::to_string(beta_ly ) + ", " + std::to_string(beta_lz ) + "\n" +
@@ -417,7 +418,8 @@ struct Metric {
      * 
      * \return The inverse metric as a string
      */
-    std::string to_string_inv() {
+    std::string to_string_inv() const 
+    {
         return "metric inv: " + std::to_string(g_uutt) + ", " + std::to_string(g_uutx) + ", " + std::to_string(g_uuty) + ", " + std::to_string(g_uutz) + "\n" +
                "            " + std::to_string(g_uutx) + ", " + std::to_string(g_uuxx) + ", " + std::to_string(g_uuxy) + ", " + std::to_string(g_uuxz) + "\n" +
                "            " + std::to_string(g_uuty) + ", " + std::to_string(g_uuxy) + ", " + std::to_string(g_uuyy) + ", " + std::to_string(g_uuyz) + "\n" +
@@ -431,7 +433,8 @@ struct Metric {
      * 
      * @param arr Length 10 array for output values to be filled into.
      */
-    void fillArrInvMetric(CCTK_REAL* arr) {
+    void fillArrInvMetric(CCTK_REAL* arr) const
+    {
         arr[G4_tt] = g_uutt; arr[G4_tx] = g_uutx; arr[G4_ty] = g_uuty; arr[G4_tz] = g_uutz;
                                 arr[G4_xx] = g_uuxx; arr[G4_xy] = g_uuxy; arr[G4_xz] = g_uuxz;
                                                         arr[G4_yy] = g_uuyy; arr[G4_yz] = g_uuyz;
@@ -448,7 +451,8 @@ struct Metric {
      * 
      * @param arr Length 6 array for output values to be filled into.
      */
-    void fillArrSpatialInvMetric(CCTK_REAL* arr) {
+    void fillArrSpatialInvMetric(CCTK_REAL* arr) const
+    {
         const CCTK_REAL inv_det_g = inv_det_gamma();
         arr[G3_xx] = (gamma_yy*gamma_zz-gamma_yz*gamma_yz)*inv_det_g;
         arr[G3_xy] = (gamma_xz*gamma_yz-gamma_xy*gamma_zz)*inv_det_g;
@@ -465,7 +469,8 @@ struct Metric {
      * 
      * @param arr Length 10 array for output values to be filled into.
      */
-    void fillArrMetric(CCTK_REAL* arr) {
+    void fillArrMetric(CCTK_REAL* arr) const
+    {
         arr[G4_tt] = g_tt(); arr[G4_tx] = beta_lx ; arr[G4_ty] = beta_ly;  arr[G4_tz] = beta_lz;
                              arr[G4_xx] = gamma_xx; arr[G4_xy] = gamma_xy; arr[G4_xz] = gamma_xz;
                                                     arr[G4_yy] = gamma_yy; arr[G4_yz] = gamma_yz;
@@ -479,7 +484,8 @@ struct Metric {
      * 
      * @param arr Length 6 array for output values to be filled into.
      */
-    void fillArrSpatialMetric(CCTK_REAL* arr) {
+    void fillArrSpatialMetric(CCTK_REAL* arr) const
+    {
         arr[G3_xx] = gamma_xx; arr[G3_xy] = gamma_xy; arr[G3_xz] = gamma_xz;
                                arr[G3_yy] = gamma_yy; arr[G3_yz] = gamma_yz;
                                                       arr[G3_zz] = gamma_zz;

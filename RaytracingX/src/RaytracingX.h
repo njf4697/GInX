@@ -281,7 +281,7 @@ struct Metric {
      * 
      * See \ref generateMetric().
      */
-    Metric(CCTK_REAL alpha, CCTK_REAL* beta, CCTK_REAL* gamma) : Metric(alpha, UNPACKV(beta), UNPACKM(gamma)) {}
+    Metric(CCTK_REAL alpha, CCTK_REAL* beta, CCTK_REAL* gamma) : Metric(alpha, UNPACKV(beta), UNPACK6V(gamma)) {}
 
     /**
      * \brief Fills all appropriate fields with the data specified.
@@ -332,7 +332,7 @@ struct Metric {
      */
     void generateMetric(CCTK_REAL alpha, CCTK_REAL* beta, CCTK_REAL* gamma)
     {
-        generateMetric(alpha, UNPACKV(beta), UNPACKM(gamma));
+        generateMetric(alpha, UNPACKV(beta), UNPACK6V(gamma));
     }
 
     /**

@@ -110,6 +110,7 @@ void gramSchmidtProcess(CCTK_ARGUMENTS, CCTK_REAL* e0, CCTK_REAL* e1, CCTK_REAL*
 
     //Notation borrowed from https://en.wikipedia.org/wiki/Gram%E2%80%93Schmidt_process.
     fprintf(stderr, metric->to_string().c_str());
+    fprintf(stderr, metric->to_string_inv().c_str());
 
     CCTK_REAL u0[4] = {getTimeComponentOf4Velocity(camera_vel[0], camera_vel[1], camera_vel[2], metric), camera_vel[0], camera_vel[1], camera_vel[2]}; // u0=v0 is 4-velocity of camera.
     CCTK_REAL u1[4];

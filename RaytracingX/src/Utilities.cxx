@@ -90,15 +90,13 @@ CCTK_REAL getTimeComponentOf4Velocity(const CCTK_REAL vx, const CCTK_REAL vy, co
         CCTK_VERROR("RaytracingX: Problem encountered with calculating the time component of the camera's 4-velocity from the 3-velocity: det=%f", B*B-4*A*C);
     }
 
-    fprintf(stderr, "%f\n", innerProduct(v, v, m));
-
     //The root with v0>0 is the physical solution, check g_{\mu\nu} v^\mu v^\nu = -1
-    if (fabs(innerProduct(v, v, m)) + 1 < 0.00001 && v0 > 0) {
+    if (fabs(innerProduct(v, v, m) + 1) < 0.00001 && v0 > 0) {
         return v0;
     }
     v0 = (-B + sqrt(B*B - 4*A*C))/(2*A);
     v[0] = v0;
-    if (fabs(innerProduct(v, v, m)) + 1 < 0.00001 && v0 > 0) {
+    if (fabs(innerProduct(v, v, m) + 1) < 0.00001 && v0 > 0) {
         return v0;
     }
     
@@ -111,18 +109,12 @@ void gramSchmidtProcess(CCTK_ARGUMENTS, CCTK_REAL* e0, CCTK_REAL* e1, CCTK_REAL*
     DECLARE_CCTK_PARAMETERS
 
     //Notation borrowed from https://en.wikipedia.org/wiki/Gram%E2%80%93Schmidt_process.
-    fprintf(stderr, metric->to_string().c_str());
-    fprintf(stderr, metric->to_string_inv().c_str());
 
     CCTK_REAL u0[4] = {getTimeComponentOf4Velocity(camera_vel[0], camera_vel[1], camera_vel[2], metric), camera_vel[0], camera_vel[1], camera_vel[2]}; // u0=v0 is 4-velocity of camera.
     CCTK_REAL u1[4];
     CCTK_REAL u2[4];
     CCTK_REAL v1[4] = {0, camera_point[0], camera_point[1], camera_point[2]}; //v1 is camera pointing direciton.
     CCTK_REAL v2[4] = {0, camera_up[0], camera_up[1], camera_up[2]}; //v2 is camera up direction.
-
-    fprintf(stderr, "u0: (%f, %f, %f, %f)\n", UNPACK4V(u0));
-    fprintf(stderr, "u1: (%f, %f, %f, %f)\n", UNPACK4V(u1));
-    fprintf(stderr, "u2: (%f, %f, %f, %f)\n", UNPACK4V(u2));
 
     CCTK_REAL projv1_onto_u0[4];
     projectUontoV(projv1_onto_u0, v1, u0, metric);

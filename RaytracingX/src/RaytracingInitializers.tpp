@@ -7,7 +7,7 @@
  * 
  * \see RaytracingContainer.hxx
  * \see RaytracingEvolution.hxx
- * \see RaytracingInitializers.cxx
+ * \see RaytracingInitializers.vcxx
  */
 
 /**

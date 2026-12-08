@@ -179,8 +179,6 @@ void RaytracingParticlesContainer<StructType>::evolve_kn(
         //needed for GPU
         auto self = this;
 
-        fprintf(stderr, "(%f, %f, %f), (%f, %f, %f)", UNPACK6V(bounds.get()));
-
         amrex::ParallelFor(np, [=] AMREX_GPU_DEVICE(int i) noexcept
         {
             SKIP_DELETED_PARTICLES
@@ -348,7 +346,7 @@ CCTK_REAL RaytracingParticlesContainer<StructType>::check_bounds(
     {
         return DelReason::YHI;
     }
-    if (u[Uidx::y] < bounds.get_xmin())
+    if (u[Uidx::y] < bounds.get_ymin())
     {
         return DelReason::YLO;
     }
@@ -356,7 +354,7 @@ CCTK_REAL RaytracingParticlesContainer<StructType>::check_bounds(
     {
         return DelReason::ZHI;
     }
-    if (u[Uidx::z] < bounds.get_xmin())
+    if (u[Uidx::z] < bounds.get_zmin())
     {
         return DelReason::ZLO;
     }

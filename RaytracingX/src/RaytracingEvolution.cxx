@@ -113,7 +113,7 @@ extern "C" void CheckCamera(CCTK_ARGUMENTS)
         //check camera parameters
         if (camera_out_of_bounds && !extended_camera)
         {
-          CCTK_VERROR("Camera must be between (%f, %f, %f) and (%f, %f, %f).", UNPACK6V(grid_bounds.get()));
+          CCTK_VERROR("Camera must be between (%f, %f, %f) and (%f, %f, %f).", bounds.get_xmin(), bounds.get_ymin(), bounds.get_zmin(), bounds.get_xmax(), bounds.get_ymax(), bounds.get_zmax());
         }
         if (camera_out_of_bounds && !camera_out_of_grid)
         {

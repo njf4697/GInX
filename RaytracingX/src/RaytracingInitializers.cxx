@@ -29,7 +29,7 @@ void setup_camera_initializer_reals(
     {
         if (!extended_camera) //camera should never be out of grid if !extended_camera
         {
-            CCTK_VERROR("Camera must be between (%f, %f, %f) and (%f, %f, %f).", UNPACK6V(bounds.get()));
+            CCTK_VERROR("Camera must be between (%f, %f, %f) and (%f, %f, %f).", bounds.get_xmin(), bounds.get_ymin(), bounds.get_zmin(), bounds.get_xmax(), bounds.get_ymax(), bounds.get_zmax());
         }
         fillMetricFlat(CCTK_PASS_CTOC, &metric);
     }

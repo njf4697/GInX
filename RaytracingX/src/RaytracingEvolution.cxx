@@ -370,8 +370,9 @@ extern "C" void SetDeltaTime(CCTK_ARGUMENTS)
 {
     DECLARE_CCTK_PARAMETERS;
     DECLARE_CCTK_ARGUMENTS;
-
+    
     *RX_dt = (*num_photons_out_of_bounds > 0) ? coarse_dt : cctk_delta_time;
+    fprintf(stderr, "%f %f\n", cctk_delta_time, *RX_dt);
 }
 
 /**

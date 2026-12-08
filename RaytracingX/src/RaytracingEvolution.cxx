@@ -48,6 +48,9 @@ extern "C" void CheckParamaters(CCTK_ARGUMENTS)
     int gz[3];
     CCTK_GroupnghostzonesVN(cctkGH, 3, gz, "ADMBaseX::alp");
     assert(MIN(MIN(gz[0], gz[1]), gz[2]) >= 3 && "RaytracingX requires ghost zone size of 3");
+
+    *num_photons = 0;
+    *num_photons_out_of_bounds = 0;
 }
 
 /**

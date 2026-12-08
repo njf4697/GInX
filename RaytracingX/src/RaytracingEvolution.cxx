@@ -42,7 +42,7 @@ extern "C" void CheckParamaters(CCTK_ARGUMENTS)
     assert(cctk_dim == 3);
 
     //ensure backwards-in-time evolution
-    assert(cctk_delta_time <= 0;)
+    assert(cctk_delta_time <= 0);
 
     //check there's an appropriate amount of ghost zones for the interpolation
     int gz[3];
@@ -84,22 +84,22 @@ extern "C" void CheckCamera(CCTK_ARGUMENTS)
         coarse_dt = coarse_dtfac * MIN(dx0[0], MIN(dx0[1], dx0[2]));
 
         //get grid bounds (removes ghost zones from border to make sure interpolation doesn't read out of bounds and the stencil works properly)
-        grid_bounds.set_xmin() = plo0[0] + 3*dx0[0];
-        grid_bounds.set_ymin() = plo0[1] + 3*dx0[1];
-        grid_bounds.set_zmin() = plo0[2] + 3*dx0[2];
-        grid_bounds.set_xmax() = phi0[0] - 3*dx0[0];
-        grid_bounds.set_ymax() = phi0[1] - 3*dx0[1];
-        grid_bounds.set_zmax() = phi0[2] - 3*dx0[2];
+        grid_bounds.set_xmin(plo0[0] + 3*dx0[0]);
+        grid_bounds.set_ymin(plo0[1] + 3*dx0[1]);
+        grid_bounds.set_zmin(plo0[2] + 3*dx0[2]);
+        grid_bounds.set_xmax(phi0[0] - 3*dx0[0]);
+        grid_bounds.set_ymax(phi0[1] - 3*dx0[1]);
+        grid_bounds.set_zmax(phi0[2] - 3*dx0[2]);
 
         camera_out_of_grid = isOutOfBounds(camera_pos, grid_bounds.arr);
 
         //set custom bounds if applicable
-        bounds.set_xmin() = use_custom_bounds ? MAX(grid_bounds.get_xmin(), photon_xmin) : grid_bounds.get_xmin();
-        bounds.set_ymin() = use_custom_bounds ? MAX(grid_bounds.get_ymin(), photon_ymin) : grid_bounds.get_ymin();
-        bounds.set_zmin() = use_custom_bounds ? MAX(grid_bounds.get_zmin(), photon_zmin) : grid_bounds.get_zmin();
-        bounds.set_xmax() = use_custom_bounds ? MIN(grid_bounds.get_xmax(), photon_xmax) : grid_bounds.get_xmax();
-        bounds.set_ymax() = use_custom_bounds ? MIN(grid_bounds.get_ymax(), photon_ymax) : grid_bounds.get_ymax();
-        bounds.set_zmax() = use_custom_bounds ? MIN(grid_bounds.get_zmax(), photon_zmax) : grid_bounds.get_zmax();
+        bounds.set_xmin(use_custom_bounds ? MAX(grid_bounds.get_xmin(), photon_xmin) : grid_bounds.get_xmin());
+        bounds.set_ymin(use_custom_bounds ? MAX(grid_bounds.get_ymin(), photon_ymin) : grid_bounds.get_ymin());
+        bounds.set_zmin(use_custom_bounds ? MAX(grid_bounds.get_zmin(), photon_zmin) : grid_bounds.get_zmin());
+        bounds.set_xmax(use_custom_bounds ? MIN(grid_bounds.get_xmax(), photon_xmax) : grid_bounds.get_xmax());
+        bounds.set_ymax(use_custom_bounds ? MIN(grid_bounds.get_ymax(), photon_ymax) : grid_bounds.get_ymax());
+        bounds.set_zmax(use_custom_bounds ? MIN(grid_bounds.get_zmax(), photon_zmax) : grid_bounds.get_zmax());
 
         if (use_custom_bounds)
         {
@@ -108,12 +108,12 @@ extern "C" void CheckCamera(CCTK_ARGUMENTS)
             assert(photon_zmin < photon_zmax);
         }
     
-        camera_out_of_bounds = isOutOfBounds(camera_pos, bounds.arr);
+        camera_out_of_bounds = isOutOfBounds(camera_pos, bounds.get());
 
         //check camera parameters
         if (camera_out_of_bounds && !extended_camera)
         {
-          CCTK_VERROR("Camera must be between (%f, %f, %f) and (%f, %f, %f).", UNPACK6V(grid_bounds.arr));
+          CCTK_VERROR("Camera must be between (%f, %f, %f) and (%f, %f, %f).", UNPACK6V(grid_bounds.get()));
         }
         if (camera_out_of_bounds && !camera_out_of_grid)
         {

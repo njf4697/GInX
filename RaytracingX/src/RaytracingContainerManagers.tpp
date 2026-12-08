@@ -219,7 +219,7 @@ void RaytracingParticlesContainer<StructType>::normalize_velocity(
         CCTK_REAL *AMREX_RESTRICT vels_x = attribs[StructType::vx].data();
         CCTK_REAL *AMREX_RESTRICT vels_y = attribs[StructType::vy].data();
         CCTK_REAL *AMREX_RESTRICT vels_z = attribs[StructType::vz].data();
-        CCTK_REAL *AMREX_RESTRICT lnE = attribs[StructType::lnE].data();
+        CCTK_REAL *AMREX_RESTRICT lnE = attribs[StructType::ln_E].data();
         auto *AMREX_RESTRICT particles = &(pti.GetArrayOfStructs()[0]);
 
         //get the array of each grid array
@@ -248,7 +248,7 @@ void RaytracingParticlesContainer<StructType>::normalize_velocity(
             const CCTK_REAL v_squared = SPATIAL_INNER_PRODUCT(v_down, gamma_inv_x);
             
             const CCTK_REAL v = std::sqrt(v_squared);
-            const CCTK_REAL alpha = std::sqrt(1. - m * m * (exp(-2*lnE)));
+            const CCTK_REAL alpha = std::sqrt(1. - m * m * (exp(-2*lnE[i])));
 
             vels_x[i] = v_down[0] * alpha / v;
             vels_y[i] = v_down[1] * alpha / v;

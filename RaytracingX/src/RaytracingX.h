@@ -262,28 +262,6 @@ struct Metric {
     CCTK_REAL g_uutt, g_uutx, g_uuty, g_uutz, g_uuxx, g_uuxy, g_uuxz, g_uuyy, g_uuyz, g_uuzz; //g^{\mu\nu}
 
     /**
-     * \brief Constructor
-     * 
-     * See \ref generateMetric()
-     */
-    Metric(
-        CCTK_REAL lapse,
-        CCTK_REAL shift_x, CCTK_REAL shift_y, CCTK_REAL shift_z,
-        CCTK_REAL spatial_metric_xx, CCTK_REAL spatial_metric_xy, CCTK_REAL spatial_metric_xz, 
-                                     CCTK_REAL spatial_metric_yy, CCTK_REAL spatial_metric_yz,
-                                                                  CCTK_REAL spatial_metric_zz)
-    {
-        generateMetric(lapse, shift_x, shift_y, shift_z, gamma_xx, gamma_xy, gamma_xz, gamma_yy, gamma_yz, gamma_zz);
-    }
-
-    /**
-     * \brief Secondary constructor
-     * 
-     * See \ref generateMetric().
-     */
-    Metric(CCTK_REAL alpha, CCTK_REAL* beta, CCTK_REAL* gamma) : Metric(alpha, UNPACKV(beta), UNPACK6V(gamma)) {}
-
-    /**
      * \brief Fills all appropriate fields with the data specified.
      * 
      * Fills all relevant data fields from inputs $\alpha$, $\beta^i$, $\gamma_{ij}$.

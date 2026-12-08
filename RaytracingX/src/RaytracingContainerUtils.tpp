@@ -163,7 +163,7 @@ long RaytracingParticlesContainer<StructType>::num_particles_out_of_bounds(const
         for (int i = 0; i < np; i++)
         {
             CCTK_REAL pos[3] = {particles[i].pos(0), particles[i].pos(1), particles[i].pos(2)};
-            if (isOutOfBounds(pos, bounds.arr)) {
+            if (isOutOfBounds(pos, bounds.get())) {
                 np_oob++;
             }
         }

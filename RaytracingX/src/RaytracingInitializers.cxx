@@ -136,8 +136,8 @@ void fill_photon_data_standard_camera(
         //get \beta^i, since it's not passed in (technically inefficient since \beta^i was already calculated
         //and doing it for every particle is slow, but it's quick enough, not usually done since this normally
         //doesn't run, and improves readability)
-        CCTK_REAL gamma_inv[6];
-        invertSpatialMetricArr(gamma_inv, real_params);
+        CCTK_REAL inv_gamma[6];
+        invertSpatialMetricArr(inv_gamma, real_params);
 
         CCTK_REAL shift_raised[3] = RAISE_SPATIAL(shift_lower, inv_gamma);
 
@@ -148,7 +148,7 @@ void fill_photon_data_standard_camera(
         //L_z=E(xv_y-yv_x)
         arrdata[StructType::U1][local_particle_id] = (camera_pos[0]*V_down[1] - camera_pos[1]*V_down[0]);
         //v_iv^i=1
-        arrdata[StructType::U2][local_particle_id] = SPATIAL_INNER_PRODUCT(V_down, gamma_inv);
+        arrdata[StructType::U2][local_particle_id] = SPATIAL_INNER_PRODUCT(V_down, inv_gamma);
     }
 }
 
@@ -317,7 +317,7 @@ void setup_camera_initializer_reals(
     {
         if (!extended_camera) //camera should never be out of grid if !extended_camera
         {
-            CCTK_VERROR("Camera must be between (%f, %f, %f) and (%f, %f, %f).", UNPACK6V(bounds.arr));
+            CCTK_VERROR("Camera must be between (%f, %f, %f) and (%f, %f, %f).", UNPACK6V(bounds.get()));
         }
         fillMetricFlat(CCTK_PASS_CTOC, &metric);
     }
@@ -434,7 +434,7 @@ CCTK_REAL get_starting_time(CCTK_ARGUMENTS,
             }
             
             //check to see if ray collides with bounds, and if so, values of t_enter and t_exit are modified
-            if (!rayBoxIntersection(camera_pos, ray_dir, bounds.arr, t_enter, t_exit))
+            if (!rayBoxIntersection(camera_pos, ray_dir, bounds.get(), t_enter, t_exit))
             {
                 CCTK_ERROR("Out-of-bound camera's view frustrum doesn't completely intersect with the bounds. Check camera settings.");
             }

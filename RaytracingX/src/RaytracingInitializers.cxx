@@ -230,7 +230,7 @@ template <typename StructType, typename ParticleContainerClass>
 void camera_initializer(
     ParticleContainerClass &pc,
     const CCTK_REAL *real_params,
-    const CCTK_INT *int_params);
+    const CCTK_INT *int_params)
 {
     CCTK_INFO("Initializing particles using the RaytracingX::camera_initializer");
 

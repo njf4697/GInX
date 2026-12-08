@@ -91,7 +91,7 @@ extern "C" void CheckCamera(CCTK_ARGUMENTS)
         grid_bounds.set_ymax(phi0[1] - 3*dx0[1]);
         grid_bounds.set_zmax(phi0[2] - 3*dx0[2]);
 
-        camera_out_of_grid = isOutOfBounds(camera_pos, grid_bounds.arr);
+        camera_out_of_grid = isOutOfBounds(camera_pos, grid_bounds.get());
 
         //set custom bounds if applicable
         bounds.set_xmin(use_custom_bounds ? MAX(grid_bounds.get_xmin(), photon_xmin) : grid_bounds.get_xmin());

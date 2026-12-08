@@ -488,10 +488,10 @@ struct Metric {
      * @param arr Length 10 array for output values to be filled into.
      */
     void fillArrMetric(CCTK_REAL* arr) {
-        arr[G4_tt] = g_tt(); arr[G4_tx] = beta_x; arr[G4_ty] = beta_y; arr[G4_tz] = beta_z;
-                             arr[G4_xx] = g_xx;   arr[G4_xy] = g_xy;   arr[G4_xz] = g_xz;
-                                                  arr[G4_yy] = g_yy;   arr[G4_yz] = g_yz;
-                                                                       arr[G4_zz] = g_zz;
+        arr[G4_tt] = g_tt(); arr[G4_tx] = beta_lx ; arr[G4_ty] = beta_ly;  arr[G4_tz] = beta_lz;
+                             arr[G4_xx] = gamma_xx; arr[G4_xy] = gamma_xy; arr[G4_xz] = gamma_xz;
+                                                    arr[G4_yy] = gamma_yy; arr[G4_yz] = gamma_yz;
+                                                                           arr[G4_zz] = gamma_zz;
     }
 
     /**
@@ -502,9 +502,9 @@ struct Metric {
      * @param arr Length 6 array for output values to be filled into.
      */
     void fillArrSpatialMetric(CCTK_REAL* arr) {
-        arr[G3_xx] = g_xx;   arr[G3_xy] = g_xy;   arr[G3_xz] = g_xz;
-                             arr[G3_yy] = g_yy;   arr[G3_yz] = g_yz;
-                                                  arr[G3_zz] = g_zz;
+        arr[G3_xx] = gamma_xx; arr[G3_xy] = gamma_xy; arr[G3_xz] = gamma_xz;
+                               arr[G3_yy] = gamma_yy; arr[G3_yz] = gamma_yz;
+                                                      arr[G3_zz] = gamma_zz;
     }
 };
 

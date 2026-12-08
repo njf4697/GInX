@@ -123,6 +123,7 @@ void RaytracingParticlesContainer<StructType>::write_deleted_particle_data(
         CCTK_REAL *AMREX_RESTRICT index = attribs[StructType::pixel_number].data(); 
         CCTK_REAL *AMREX_RESTRICT p_upt = attribs[StructType::p_upt].data();              
         CCTK_REAL *AMREX_RESTRICT deletion_reasons = attribs[StructType::deletion_reason].data();
+        auto *AMREX_RESTRICT particles = &(pti.GetArrayOfStructs()[0]);
 
         //for each particle in current container (no GPU)
         for (int i = 0; i < np; i++)

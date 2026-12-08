@@ -121,6 +121,6 @@ void fillMetricFlat(CCTK_ARGUMENTS, Metric* metric_at_point) {
     metric_at_point->generateMetric(1.0, /* \alpha */
                                     0.0, 0.0, 0.0, /* \beta^i */
                                     1.0, 0.0, 0.0, /* \gamma_{ij} */
-                                    0.0, 1.0, 0.0,
-                                    0.0, 0.0, 1.0)
+                                         1.0, 0.0,
+                                              1.0)
 }

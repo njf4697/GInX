@@ -198,7 +198,7 @@ void RaytracingParticlesContainer<StructType>::check_banned_zones(
 template <typename StructType>
 void RaytracingParticlesContainer<StructType>::normalize_velocity(
     const amrex::MultiFab &metric,
-    const int level)
+    const int lev)
 {
     //get global grid bounds
     const auto plo0 = this->Geom(0).ProbLoArray(); //lower
@@ -219,11 +219,10 @@ void RaytracingParticlesContainer<StructType>::normalize_velocity(
         CCTK_REAL *AMREX_RESTRICT vels_x = attribs[StructType::vx].data();
         CCTK_REAL *AMREX_RESTRICT vels_y = attribs[StructType::vy].data();
         CCTK_REAL *AMREX_RESTRICT vels_z = attribs[StructType::vz].data();
+        CCTK_REAL *AMREX_RESTRICT lnE = attribs[StructType::lnE].data();
         auto *AMREX_RESTRICT particles = &(pti.GetArrayOfStructs()[0]);
 
         //get the array of each grid array
-        auto const lapse_array = lapse.array(pti);
-        auto const shift_array = shift.array(pti);
         auto const metric_array = metric.array(pti);
 
         //needed for GPU
@@ -249,7 +248,7 @@ void RaytracingParticlesContainer<StructType>::normalize_velocity(
             const CCTK_REAL v_squared = SPATIAL_INNER_PRODUCT(v_down, gamma_inv_x);
             
             const CCTK_REAL v = std::sqrt(v_squared);
-            const CCTK_REAL alpha = std::sqrt(1. - m * m / (E * E));
+            const CCTK_REAL alpha = std::sqrt(1. - m * m * (exp(-2*lnE)));
 
             vels_x[i] = v_down[0] * alpha / v;
             vels_y[i] = v_down[1] * alpha / v;

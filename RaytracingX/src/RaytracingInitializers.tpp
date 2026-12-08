@@ -8,9 +8,6 @@
  * \see RaytracingContainer.hxx
  * \see RaytracingEvolution.hxx
  */
-#include "RaytracingContainer.hxx"
-#include "RaytracingContainerMacros.hxx"
-#include "AMReX_GpuDevice.H"
 
 /**
  * \brief Conversion factor from degrees to radians (180/$pi$)
@@ -308,8 +305,8 @@ void setup_camera_initializer_reals(
     const bool camera_out_of_grid,
     const PhotonBounds bounds)
 {
-    DECLARE_CCTK_ARGUMENTS
-    DECLARE_CCTK_PARAMETERS
+    DECLARE_CCTK_ARGUMENTS;
+    DECLARE_CCTK_PARAMETERS;
 
     //get metric at camera posiiton
     Metric metric;
@@ -397,8 +394,8 @@ CCTK_REAL get_starting_time(
     CCTK_ARGUMENTS,
     PhotonBounds bounds)
 {
-    DECLARE_CCTK_PARAMETERS;
     DECLARE_CCTK_ARGUMENTS;
+    DECLARE_CCTK_PARAMETERS;
 
     //assume flat metric
     Metric metric;

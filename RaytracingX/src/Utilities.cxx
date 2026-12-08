@@ -59,7 +59,7 @@ void normalize(CCTK_REAL* X_norm, const CCTK_REAL* X, const Metric* m) {
     //X\cdot X}
     CCTK_REAL mag2 = innerProduct(X, X, m);
     //do sqrt and inv
-    CCTK_REAL inv_mag = 1.0/sqrt(mag2);
+    CCTK_REAL inv_mag = 1.0/sqrt((mag2 > 0) ? sqrt(mag2) : sqrt(-mag2));
 
     //scale by mag
     X_norm[0] = X[0] * inv_mag;

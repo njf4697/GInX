@@ -393,7 +393,8 @@ void setup_camera_initializer_ints(
     int_params[4] = fast_light ? 1 : 0;
 }
 
-CCTK_REAL get_starting_time(CCTK_ARGUMENTS,
+CCTK_REAL get_starting_time(
+    CCTK_ARGUMENTS,
     PhotonBounds bounds)
 {
     DECLARE_CCTK_PARAMETERS;
@@ -444,3 +445,10 @@ CCTK_REAL get_starting_time(CCTK_ARGUMENTS,
     }
     return max_t;
 }   
+
+CCTK_REAL check_camera_direction(
+    CCTK_ARGUMENTS,
+    PhotonBounds bounds)
+{
+    return get_starting_time(CCTK_PASS_CTOC, bounds);
+}

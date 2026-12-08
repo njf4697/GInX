@@ -726,10 +726,7 @@ CCTK_REAL get_starting_time(
  */
 CCTK_REAL check_camera_direction(
     CCTK_ARGUMENTS,
-    PhotonBounds bounds)
-{
-    return get_starting_time(CCTK_PASS_CTOC, bounds);
-}
+    PhotonBounds bounds);
 
 #include "RaytracingContainerUtils.tpp"
 #include "RaytracingContainerManagers.tpp"

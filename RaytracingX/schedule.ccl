@@ -8,10 +8,12 @@ SCHEDULE GROUP RaytracingX_Setup IN CCTK_INITIAL BEFORE ODESolvers_Initial # ---
 {
 } "Set up raytracing particle initial time, check parameters, and check camera location"
 
-SCHEDULE CheckParamaters IN RaytracingX_Setup
+SCHEDULE CheckParameters IN RaytracingX_Setup
 {
   LANG: C
   OPTIONS: global
+  WRITES: RaytracingX_scalars
+  WRITES: RaytracingX_int_scalars
 } "Checks input parameters"
 
 SCHEDULE CheckCamera IN RaytracingX_Setup AFTER CheckParamaters

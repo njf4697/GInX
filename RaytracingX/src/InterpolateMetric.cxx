@@ -18,9 +18,7 @@ void interpolateMetricAtPoint(CCTK_ARGUMENTS, Metric* metric_at_point, CCTK_REAL
     DECLARE_CCTK_ARGUMENTS
     DECLARE_CCTK_PARAMETERS
 
-    if(verbose) {
-      CCTK_INFO("interpolateMetricAtPoint");
-    }
+    VVERBOSE_START("interpolateMetricAtPoint")
 
     //only call interpolation on one processor for the single point.
     const int nPoints = (CCTK_MyProc(cctkGH) == 0) ? 1 : 0;
@@ -108,19 +106,21 @@ void interpolateMetricAtPoint(CCTK_ARGUMENTS, Metric* metric_at_point, CCTK_REAL
     metric_at_point->generateMetric(metric_[0].data()[0], metric_[1].data()[0], metric_[2].data()[0], metric_[3].data()[0],
                                     metric_[4].data()[0], metric_[5].data()[0], metric_[6].data()[0], metric_[7].data()[0],
                                     metric_[8].data()[0], metric_[9].data()[0]);
+
+    VVERBOSE_END("interpolateMetricAtPoint")
 } 
 
 void fillMetricFlat(CCTK_ARGUMENTS, Metric* metric_at_point) {
     DECLARE_CCTK_ARGUMENTS
     DECLARE_CCTK_PARAMETERS
 
-    if(verbose) {
-      CCTK_INFO("fillMetricFlat");
-    }
+    VVERBOSE_START("fillMetricFlat")
 
     metric_at_point->generateMetric(1.0, /* \alpha */
                                     0.0, 0.0, 0.0, /* \beta^i */
                                     1.0, 0.0, 0.0, /* \gamma_{ij} */
                                          1.0, 0.0,
                                               1.0);
+
+   VVERBOSE_START("fillMetricFlat")                                         
 }

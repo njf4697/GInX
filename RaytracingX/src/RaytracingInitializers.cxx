@@ -23,6 +23,8 @@ void setup_camera_initializer_reals(
     DECLARE_CCTK_ARGUMENTS;
     DECLARE_CCTK_PARAMETERS;
 
+    VVERBOSE_START("setup_camera_initializer_reals")
+
     //get metric at camera posiiton
     Metric metric;
     if (camera_out_of_grid) //if camera out of grid, use flat metric and skip ahead time until all photons are in bounds assuming flat metric
@@ -87,6 +89,8 @@ void setup_camera_initializer_reals(
     real_params[35] = bounds.get_ymax();
     real_params[36] = bounds.get_zmin();
     real_params[37] = bounds.get_zmax();
+
+    VVERBOSE_END("setup_camera_initializer_reals")
   }
 
 void setup_camera_initializer_ints(
@@ -98,11 +102,15 @@ void setup_camera_initializer_ints(
     DECLARE_CCTK_ARGUMENTS
     DECLARE_CCTK_PARAMETERS
 
+    VVERBOSE_START("setup_camera_initializer_ints")
+
     int_params[0] = num_pixels_width;
     int_params[1] = num_pixels_height;
     int_params[2] = calculate_kerr_conserved_quantities ? 1 : 0;
     int_params[3] = camera_out_of_grid ? (camera_out_of_bounds ? 2 : 1) : 0; 
     int_params[4] = fast_light ? 1 : 0;
+
+    VVERBOSE_END("setup_camera_initializer_ints")
 }
 
 CCTK_REAL get_starting_time(
@@ -111,6 +119,8 @@ CCTK_REAL get_starting_time(
 {
     DECLARE_CCTK_ARGUMENTS;
     DECLARE_CCTK_PARAMETERS;
+
+    VVVERBOSE_START("get_starting_time")
 
     //assume flat metric
     Metric metric;
@@ -156,11 +166,17 @@ CCTK_REAL get_starting_time(
         }   
     }
     return max_t;
+
+    VVERBOSE_END("get_starting_time")
 }   
 
 CCTK_REAL check_camera_direction(
     CCTK_ARGUMENTS,
     PhotonBounds bounds)
 {
+    VVVERBOSE_START("check_camera_direction")
+
     return get_starting_time(CCTK_PASS_CTOC, bounds);
+
+    VVERBOSE_END("check_camera_direction")
 }

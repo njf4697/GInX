@@ -1,3 +1,15 @@
+/**
+ * \file Utilities.cxx
+ * \brief Contains miscellaneous calculations used in raytracing calculations
+ * 
+ * This file contains various methods used in raytracing calculations. Most use the \ref Metric struct, or have duplciates
+ * that use an array instead.
+ * 
+ * \see RaytracingInitializers.tpp
+ * \see RaytracingInitializers.cxx
+ * \see RaytracingEvolution.cxx
+ */
+
 #include "RaytracingX.h"
 
 CCTK_REAL innerProduct(const CCTK_REAL* U, const CCTK_REAL* V, const Metric* m) {
@@ -108,6 +120,8 @@ void gramSchmidtProcess(CCTK_ARGUMENTS, CCTK_REAL* e0, CCTK_REAL* e1, CCTK_REAL*
     DECLARE_CCTK_ARGUMENTS
     DECLARE_CCTK_PARAMETERS
 
+    VVERBOSE_START("gramSchmidtProcess")
+
     //Notation borrowed from https://en.wikipedia.org/wiki/Gram%E2%80%93Schmidt_process.
 
     CCTK_REAL u0[4] = {getTimeComponentOf4Velocity(camera_vel[0], camera_vel[1], camera_vel[2], metric), camera_vel[0], camera_vel[1], camera_vel[2]}; // u0=v0 is 4-velocity of camera.
@@ -147,6 +161,8 @@ void gramSchmidtProcess(CCTK_ARGUMENTS, CCTK_REAL* e0, CCTK_REAL* e1, CCTK_REAL*
     error |= !(abs(innerProduct(e1, e3, metric)) < 0.001);
     error |= !(abs(innerProduct(e2, e3, metric)) < 0.001);
     if (error) { CCTK_ERROR("Given camera coordinate system is invalid."); }
+
+    VVERBOSE_END("gramSchmidtProcess")
 }
 
 void invertSpatialMetricArr(CCTK_REAL* gamma_inv, const CCTK_REAL* metric_arr) {

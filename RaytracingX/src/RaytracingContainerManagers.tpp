@@ -13,7 +13,7 @@ void RaytracingParticlesContainer<StructType>::check_horizon(
     const amrex::MultiFab &lapse,
     const int &lev,
     const CCTK_REAL max_energy)
-{
+{   
     //get global grid bounds
     const auto plo0 = this->Geom(0).ProbLoArray(); //lower
     const auto phi0 = this->Geom(0).ProbHiArray(); //upper

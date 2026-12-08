@@ -9,6 +9,10 @@ BOOLEAN reset_metric "whether to reset metric after RaytracingXAST changes it" S
 {
 } "yes"
 
+BOOLEAN verbose "Print additional output"  STEERABLE=ALWAYS
+{
+} false
+
 SHARES: RaytracingX
 
 USES BOOLEAN do_raytracing

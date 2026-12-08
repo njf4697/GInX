@@ -38,6 +38,8 @@ extern "C" void CheckParamaters(CCTK_ARGUMENTS)
     DECLARE_CCTK_ARGUMENTS;
     DECLARE_CCTK_PARAMETERS;
 
+    VERBOSE_START("CheckParamaters")
+
     //check number of dimensions
     assert(cctk_dim == 3);
 
@@ -49,8 +51,14 @@ extern "C" void CheckParamaters(CCTK_ARGUMENTS)
     CCTK_GroupnghostzonesVN(cctkGH, 3, gz, "ADMBaseX::alp");
     assert(MIN(MIN(gz[0], gz[1]), gz[2]) >= 3 && "RaytracingX requires ghost zone size of 3");
 
+    //initialize scalars
     *num_photons = 0;
     *num_photons_out_of_bounds = 0;
+    *RX_time = 0.0;
+    *RX_t0 = 0.0;
+    *RX_dt = 0.0;
+
+    VVERBOSE_END("CheckParamaters")
 }
 
 /**
@@ -69,6 +77,8 @@ extern "C" void CheckCamera(CCTK_ARGUMENTS)
 { 
     DECLARE_CCTK_PARAMETERS;
     DECLARE_CCTK_ARGUMENTS;
+
+    VERBOSE_START("CheckCamera")
 
     //for each patch belonging to the current processor
     for (int patch = 0; patch < CarpetX::ghext->num_patches(); ++patch)
@@ -124,11 +134,6 @@ extern "C" void CheckCamera(CCTK_ARGUMENTS)
         }
     }
 
-    //set initial particle time, time offset, and dt to zero
-    *RX_time = 0.0;
-    *RX_t0 = 0.0;
-    *RX_dt = 0.0;
-
     //if !extended_camera, camera_out_of_grid and camera_out_of_bounds will be true
     //find the time it will take for particles to accelerate to grid bounds
     if (camera_out_of_grid && !fast_light)
@@ -139,6 +144,8 @@ extern "C" void CheckCamera(CCTK_ARGUMENTS)
     {
       check_camera_direction(CCTK_PASS_CTOC, bounds); //errors if not pointing in correct direction
     }
+
+    VVERBOSE_END("CheckCamera")
 }
 
 /**
@@ -163,6 +170,8 @@ extern "C" void ParticlesInit(CCTK_ARGUMENTS)
 {
     DECLARE_CCTK_ARGUMENTS;
     DECLARE_CCTK_PARAMETERS;
+
+    VERBOSE_START("ParticlesInit")
 
     //get current time level
     const int tl = 0; //does not support time refinement
@@ -216,6 +225,8 @@ extern "C" void ParticlesInit(CCTK_ARGUMENTS)
     }
 
     CCTK_VINFO("Photon starting time is %f.", *RX_time + *RX_t0);
+
+    VVERBOSE_END("ParticlesInit")
 }
 
 /**
@@ -231,6 +242,8 @@ extern "C" void ParticlesPrint(CCTK_ARGUMENTS)
 {
     DECLARE_CCTK_PARAMETERS;
 
+    VERBOSE_START("ParticlesPrint")
+
     const int it = cctkGH->cctk_iteration;
 
     //for each patch on current processor
@@ -239,6 +252,8 @@ extern "C" void ParticlesPrint(CCTK_ARGUMENTS)
         auto &pc = r_photons.at(patch);
         pc->outputParticlesAscii(it, particle_tsv_every, std::string(out_dir));
     }
+
+    VVERBOSE_END("ParticlesPrint")
 }
 
 /**
@@ -251,6 +266,8 @@ extern "C" void CheckParticleNumber(CCTK_ARGUMENTS)
 {
     DECLARE_CCTK_PARAMETERS;
     DECLARE_CCTK_ARGUMENTS;
+    
+    VERBOSE_START("CheckParticleNumber")
 
     long n_local = 0;
 
@@ -272,6 +289,8 @@ extern "C" void CheckParticleNumber(CCTK_ARGUMENTS)
     *num_photons = n_global;
 
     CCTK_VINFO("Found %ld particles remaining.", n_global);
+
+    VVERBOSE_END("CheckParticleNumber")
 }
 
 /**
@@ -286,6 +305,8 @@ extern "C" void CheckOutOfBoundsParticlesNumber(CCTK_ARGUMENTS)
 {
     DECLARE_CCTK_PARAMETERS;
     DECLARE_CCTK_ARGUMENTS;
+
+    VERBOSE_START("CheckOutOfBoundsParticlesNumber")
 
     long n_local = 0;
 
@@ -307,6 +328,8 @@ extern "C" void CheckOutOfBoundsParticlesNumber(CCTK_ARGUMENTS)
     *num_photons_out_of_bounds = n_global;
 
     CCTK_VINFO("Found %ld particles remaining out of specified bounds.", *num_photons_out_of_bounds);
+
+    VVERBOSE_END("CheckOutOfBoundsParticlesNumber")
 }
 
 /**
@@ -322,6 +345,8 @@ extern "C" void CheckHorizonAndBannedRegions(CCTK_ARGUMENTS)
 {
     DECLARE_CCTK_PARAMETERS;
     DECLARE_CCTK_ARGUMENTS;
+
+    VERBOSE_START("CheckHorizonAndBannedRegions")
 
     if (*num_photons == 0) { return; }
 
@@ -357,6 +382,8 @@ extern "C" void CheckHorizonAndBannedRegions(CCTK_ARGUMENTS)
             pc->check_horizon(lapse, lev, max_energy);
         }
     }
+
+    VVERBOSE_END("CheckHorizonAndBannedRegions")
 }
 
 /**
@@ -373,8 +400,12 @@ extern "C" void SetDeltaTime(CCTK_ARGUMENTS)
 {
     DECLARE_CCTK_PARAMETERS;
     DECLARE_CCTK_ARGUMENTS;
+
+    VERBOSE_START("SetDeltaTime")
     
     *RX_dt = (*num_photons_out_of_bounds > 0) ? coarse_dt : cctk_delta_time;
+
+    VVERBOSE_END("SetDeltaTime")
 }
 
 /**
@@ -386,9 +417,13 @@ extern "C" void UpdateCustomTime(CCTK_ARGUMENTS) {
     DECLARE_CCTK_PARAMETERS;
     DECLARE_CCTK_ARGUMENTS;
 
+    VERBOSE_START("UpdateCustomTime")
+
     *RX_time += *RX_dt;
 
     CCTK_VINFO("Current particle time is now %f.", *RX_time + *RX_t0);
+
+    VVERBOSE_END("UpdateCustomTime")
 }
 
 /**
@@ -403,6 +438,8 @@ extern "C" void ParticlesRedistribute(CCTK_ARGUMENTS)
     DECLARE_CCTK_PARAMETERS;
     DECLARE_CCTK_ARGUMENTS;
 
+    VERBOSE_START("ParticlesRedistribute")
+
     //for each patch on current processor
     for (int patch = 0; patch < CarpetX::ghext->num_patches(); ++patch)
     {
@@ -413,6 +450,8 @@ extern "C" void ParticlesRedistribute(CCTK_ARGUMENTS)
     }
 
     CCTK_Barrier(cctkGH);
+
+    VVERBOSE_END("ParticlesRedistribute")
 }
 
 /**
@@ -430,6 +469,8 @@ extern "C" void ParticlesRedistribute(CCTK_ARGUMENTS)
 void ParticlesEvolveKNHelper(CCTK_ARGUMENTS, const int k) {
     DECLARE_CCTK_PARAMETERS;
     DECLARE_CCTK_ARGUMENTS;
+
+    VVERBOSE_START("ParticlesEvolveKNHelper")
 
     if (*num_photons == 0) { return; }
 
@@ -478,6 +519,8 @@ void ParticlesEvolveKNHelper(CCTK_ARGUMENTS, const int k) {
             pc->evolve_kn(k, cctk_iteration, lapse, shift, metric, curv, rho, lev, max_energy, *RX_dt, (*num_photons_out_of_bounds > 0) ? grid_bounds : bounds);
         }
     }
+
+    VVERBOSE_END("ParticlesEvolveKNHelper")
 }
 
 /**
@@ -493,9 +536,13 @@ extern "C" void ParticlesEvolveK1(CCTK_ARGUMENTS)
     DECLARE_CCTK_PARAMETERS;
     DECLARE_CCTK_ARGUMENTS;
 
+    VERBOSE_START("ParticlesEvolveK1")
+
     if (*num_photons == 0) { return; }
 
     ParticlesEvolveKNHelper(CCTK_PASS_CTOC, 1);
+
+    VVERBOSE_END("ParticlesEvolveK1")
 }
 
 /**
@@ -511,9 +558,13 @@ extern "C" void ParticlesEvolveK2(CCTK_ARGUMENTS)
     DECLARE_CCTK_PARAMETERS;
     DECLARE_CCTK_ARGUMENTS;
 
+    VERBOSE_START("ParticlesEvolveK2")
+
     if (*num_photons == 0) { return; }
 
     ParticlesEvolveKNHelper(CCTK_PASS_CTOC, 2);
+
+    VVERBOSE_END("ParticlesEvolveK2")
 }
 
 /**
@@ -529,9 +580,13 @@ extern "C" void ParticlesEvolveK3(CCTK_ARGUMENTS)
     DECLARE_CCTK_PARAMETERS;
     DECLARE_CCTK_ARGUMENTS;
 
+    VERBOSE_START("ParticlesEvolveK3")
+
     if (*num_photons == 0) { return; }
 
     ParticlesEvolveKNHelper(CCTK_PASS_CTOC, 3);
+
+    VVERBOSE_END("ParticlesEvolveK3")
 }
 
 /**
@@ -547,9 +602,13 @@ extern "C" void ParticlesEvolveK4(CCTK_ARGUMENTS)
     DECLARE_CCTK_PARAMETERS;
     DECLARE_CCTK_ARGUMENTS;
 
+    VERBOSE_START("ParticlesEvolveK4")
+
     if (*num_photons == 0) { return; }
 
     ParticlesEvolveKNHelper(CCTK_PASS_CTOC, 4);
+
+    VVERBOSE_END("ParticlesEvolveK4")
 }
 
 /**
@@ -565,6 +624,8 @@ extern "C" void CalculateKerrConserved(CCTK_ARGUMENTS)
 {
     DECLARE_CCTK_PARAMETERS;
     DECLARE_CCTK_ARGUMENTS;
+
+    VVERBOSE_END("CalculateKerrConserved")
 
     if (*num_photons == 0) { return; }
 
@@ -600,6 +661,8 @@ extern "C" void CalculateKerrConserved(CCTK_ARGUMENTS)
             pc->calculate_kerr_conserved_quantities(lapse, shift, metric, lev);
         }
     }
+
+    VVERBOSE_END("CalculateKerrConserved")
 }
 
 /**
@@ -615,6 +678,8 @@ extern "C" void ParticlesPrintFinalData(CCTK_ARGUMENTS)
     DECLARE_CCTK_PARAMETERS;
     DECLARE_CCTK_ARGUMENTS;
 
+    VERBOSE_START("ParticlesPrintFinalData")
+
     for (int patch = 0; patch < CarpetX::ghext->num_patches(); ++patch)
     {
         auto &pc = r_photons.at(patch);
@@ -624,14 +689,20 @@ extern "C" void ParticlesPrintFinalData(CCTK_ARGUMENTS)
             pc->write_deleted_particle_data(lev, std::string(out_dir) + "/" + final_data_file_name);
         }
     }
+
+    VVERBOSE_END("ParticlesPrintFinalData")
 }
 
 /**
  * \brief Deletes particle containers
  */
 extern "C" int ParticlesContainerCleanUp()
-{
+{   
+    VERBOSE_START("ParticlesContainerCleanUp")
+
     amrex::Gpu::Device::synchronize();
     r_photons.clear();
     return 0;
+
+    VVERBOSE_END("ParticlesContainerCleanUp")
 }

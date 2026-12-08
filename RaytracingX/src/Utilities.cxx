@@ -108,7 +108,6 @@ void gramSchmidtProcess(CCTK_ARGUMENTS, CCTK_REAL* e0, CCTK_REAL* e1, CCTK_REAL*
     CCTK_REAL u0[4] = {getTimeComponentOf4Velocity(camera_vel[0], camera_vel[1], camera_vel[2], metric), camera_vel[0], camera_vel[1], camera_vel[2]}; // u0=v0 is 4-velocity of camera.
     CCTK_REAL u1[4];
     CCTK_REAL u2[4];
-    CCTK_REAL u3[4];
     CCTK_REAL v1[4] = {0, camera_point[0], camera_point[1], camera_point[2]}; //v1 is camera pointing direciton.
     CCTK_REAL v2[4] = {0, camera_up[0], camera_up[1], camera_up[2]}; //v2 is camera up direction.
     
@@ -137,6 +136,7 @@ void gramSchmidtProcess(CCTK_ARGUMENTS, CCTK_REAL* e0, CCTK_REAL* e1, CCTK_REAL*
 
     //check that each vector is orthogonal to others.
     bool error = false;
+    fprintf(stderr, metric.to_string());
     fprintf(stderr, "u0: (%f, %f, %f, %f)\n", UNPACK4V(u0));
     fprintf(stderr, "u1: (%f, %f, %f, %f)\n", UNPACK4V(u1));
     fprintf(stderr, "u2: (%f, %f, %f, %f)\n", UNPACK4V(u2));

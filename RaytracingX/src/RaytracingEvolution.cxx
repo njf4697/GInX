@@ -58,6 +58,8 @@ extern "C" void CheckParameters(CCTK_ARGUMENTS)
     *RX_t0 = 0.0;
     *RX_dt = 0.0;
 
+    fprintf(stderr, "%f\n", *RX_dt);
+
     VVERBOSE_END("CheckParamaters")
 }
 

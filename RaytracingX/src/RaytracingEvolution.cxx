@@ -696,16 +696,9 @@ extern "C" void ParticlesPrintFinalData(CCTK_ARGUMENTS)
 /**
  * \brief Deletes particle containers
  */
-extern "C" int ParticlesContainerCleanUp(CCTK_ARGUMENTS)
+extern "C" int ParticlesContainerCleanUp()
 {   
-    DECLARE_CCTK_ARGUMENTS;
-    DECLARE_CCTK_PARAMETERS;
-
-    VERBOSE_START("ParticlesContainerCleanUp")
-
     amrex::Gpu::Device::synchronize();
     r_photons.clear();
     return 0;
-
-    VVERBOSE_END("ParticlesContainerCleanUp")
 }

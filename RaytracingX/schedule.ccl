@@ -21,6 +21,8 @@ SCHEDULE CheckCamera IN RaytracingX_Setup AFTER CheckParamaters
   LANG: C
   OPTIONS: global
   WRITES: RaytracingX_scalars
+  READS: RaytracingX_scalars
+  READS: RaytracingX_int_scalars
 } "Set up relevent camera data and particle initial time"
 
 SCHEDULE GROUP RaytracingX_Init AT CCTK_POSTINITIAL # ---------------------------------------------------- GROUP RaytracingX_Init

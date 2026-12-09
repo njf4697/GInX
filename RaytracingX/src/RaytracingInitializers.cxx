@@ -174,6 +174,9 @@ CCTK_REAL check_camera_direction(
     CCTK_ARGUMENTS,
     PhotonBounds bounds)
 {
+    DECLARE_CCTK_ARGUMENTS;
+    DECLARE_CCTK_PARAMETERS;
+    
     VVERBOSE_START("check_camera_direction")
 
     return get_starting_time(CCTK_PASS_CTOC, bounds);

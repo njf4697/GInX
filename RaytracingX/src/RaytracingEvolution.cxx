@@ -698,6 +698,9 @@ extern "C" void ParticlesPrintFinalData(CCTK_ARGUMENTS)
  */
 extern "C" int ParticlesContainerCleanUp()
 {   
+    DECLARE_CCTK_ARGUMENTS;
+    DECLARE_CCTK_PARAMETERS;
+    
     VERBOSE_START("ParticlesContainerCleanUp")
 
     amrex::Gpu::Device::synchronize();

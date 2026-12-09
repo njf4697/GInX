@@ -12,9 +12,7 @@ SCHEDULE CheckParameters IN RaytracingX_Setup
 {
   LANG: C
   OPTIONS: global
-  READS: RaytracingX_scalars
   WRITES: RaytracingX_scalars
-  READS: RaytracingX_int_scalars
   WRITES: RaytracingX_int_scalars
 } "Checks input parameters"
 

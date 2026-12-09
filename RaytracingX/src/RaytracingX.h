@@ -24,13 +24,13 @@
 #define VERBOSE_START(str) if (verbose) { CCTK_VINFO("start method: %s", str); }
 #endif
 #ifndef VERBOSE_END
-#define VERBOSE_END(str) if (verbose) { CCTK_VINFO("start method: %s", str); }
+#define VERBOSE_END(str) if (verbose) { CCTK_VINFO("end method: %s", str); }
 #endif
 #ifndef VVERBOSE_START
-#define VVERBOSE_START(str) if (verbose) { CCTK_VINFO("start method: %s", str); }
+#define VVERBOSE_START(str) if (very_verbose) { CCTK_VINFO("start method: %s", str); }
 #endif
 #ifndef VVERBOSE_END
-#define VVERBOSE_END(str) if (verbose) { CCTK_VINFO("start method: %s", str); }
+#define VVERBOSE_END(str) if (very_verbose) { CCTK_VINFO("end method: %s", str); }
 #endif
 #define DEBUG(X) fprintf(stderr, "%s\n", ("proc " + std::to_string(amrex::ParallelDescriptor::MyProc()) + ": " + X).c_str());             
 #define ASSERT_FINITE(X) if (!std::isfinite(X)) { DEBUG(std::to_string(X) + " is not finite."); assert(std::isfinite(X)); }

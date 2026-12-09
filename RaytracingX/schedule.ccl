@@ -12,7 +12,9 @@ SCHEDULE CheckParameters IN RaytracingX_Setup
 {
   LANG: C
   OPTIONS: global
+  READS: RaytracingX_scalars
   WRITES: RaytracingX_scalars
+  READS: RaytracingX_int_scalars
   WRITES: RaytracingX_int_scalars
 } "Checks input parameters"
 
@@ -20,9 +22,8 @@ SCHEDULE CheckCamera IN RaytracingX_Setup AFTER CheckParamaters
 {
   LANG: C
   OPTIONS: global
-  WRITES: RaytracingX_scalars
   READS: RaytracingX_scalars
-  READS: RaytracingX_int_scalars
+  WRITES: RaytracingX_scalars
 } "Set up relevent camera data and particle initial time"
 
 SCHEDULE GROUP RaytracingX_Init AT CCTK_POSTINITIAL # ---------------------------------------------------- GROUP RaytracingX_Init
@@ -49,6 +50,7 @@ SCHEDULE CheckParticleNumber IN RaytracingX_Init AFTER ParticlesInit BEFORE Chec
 {
   LANG: C
   OPTIONS: global
+  READS: RaytracingX_int_scalars
   WRITES: RaytracingX_int_scalars
 } "Count raytracing particles currently present in simulation"
 
@@ -58,6 +60,7 @@ if (use_custom_bounds && extended_camera)
   {
     LANG: C
     OPTIONS: global
+    READS: RaytracingX_int_scalars
     WRITES: RaytracingX_int_scalars
   } "Count raytracing particles currently outside specified bounds but inside grid bounds"
 }
@@ -94,7 +97,7 @@ SCHEDULE GROUP RaytracingX_Evol AT CCTK_EVOL # ---------------------------------
 
 if (output_final_data)
 {
-  SCHEDULE ParticlesPrintFinalData AS ParticlesPrintFinalDataINIT IN RaytracingX_Evol  BEFORE ParticlesRedistributePrestep
+  SCHEDULE ParticlesPrintFinalData AS ParticlesPrintFinalDataPrestep IN RaytracingX_Evol  BEFORE ParticlesRedistributePrestep
   {
     LANG: C
     OPTIONS: global
@@ -119,6 +122,7 @@ SCHEDULE CheckParticleNumber IN RaytracingX_Evol AFTER CheckHorizonAndBannedRegi
 {
   LANG: C
   OPTIONS: global
+  READS: RaytracingX_int_scalars
   WRITES: RaytracingX_int_scalars
 } "Count raytracing particles currently present in simulation"
 
@@ -128,6 +132,7 @@ if (use_custom_bounds && extended_camera)
   {
     LANG: C
     OPTIONS: global
+    READS: RaytracingX_int_scalars
     WRITES: RaytracingX_int_scalars
   } "Count raytracing particles currently outside specified bounds but inside grid bounds"
 }
@@ -137,8 +142,8 @@ SCHEDULE SetDeltaTime IN RaytracingX_Evol AFTER CheckOutOfBoundsParticlesNumber 
     LANG: C
     OPTIONS: global
     READS: RaytracingX_scalars
-    READS: RaytracingX_int_scalars
     WRITES: RaytracingX_scalars
+    READS: RaytracingX_int_scalars
   } "Update dt variable associated with raytracing evolution by dt"
 
 SCHEDULE ParticlesEvolveK1 IN RaytracingX_Evol AFTER CheckHorizonAndBannedRegions BEFORE ParticlesEvolveK2

@@ -21,11 +21,15 @@ SCHEDULE SetMetric IN ANALYTIC_METRIC_INIT # -----------------------------------
   LANG: C
   OPTIONS: LOCAL
   READS: AsterMasks::aster_mask_vc(everywhere)
-  WRITES: ADMBaseX::metric(everywhere)
-  WRITES: ADMBaseX::curv(everywhere)
-  WRITES: ADMBaseX::lapse(everywhere)
-  WRITES: ADMBaseX::shift(everywhere)
   WRITES: AsterMasks::aster_mask_vc(everywhere)
+  READS: ADMBaseX::metric(everywhere)
+  WRITES: ADMBaseX::metric(everywhere)
+  READS: ADMBaseX::curv(everywhere)
+  WRITES: ADMBaseX::curv(everywhere)
+  READS: ADMBaseX::lapse(everywhere)
+  WRITES: ADMBaseX::lapse(everywhere)
+  READS: ADMBaseX::shift(everywhere)
+  WRITES: ADMBaseX::shift(everywhere)
   READS: RaytracingX::RaytracingX_scalars
 } "Set metric to raytracing particle time"
 
@@ -35,11 +39,15 @@ SCHEDULE SetMetric IN ANALYTIC_METRIC
   LANG: C
   OPTIONS: LOCAL
   READS: AsterMasks::aster_mask_vc(everywhere)
-  WRITES: ADMBaseX::metric(everywhere)
-  WRITES: ADMBaseX::curv(everywhere)
-  WRITES: ADMBaseX::lapse(everywhere)
-  WRITES: ADMBaseX::shift(everywhere)
   WRITES: AsterMasks::aster_mask_vc(everywhere)
+  READS: ADMBaseX::metric(everywhere)
+  WRITES: ADMBaseX::metric(everywhere)
+  READS: ADMBaseX::curv(everywhere)
+  WRITES: ADMBaseX::curv(everywhere)
+  READS: ADMBaseX::lapse(everywhere)
+  WRITES: ADMBaseX::lapse(everywhere)
+  READS: ADMBaseX::shift(everywhere)
+  WRITES: ADMBaseX::shift(everywhere)
   READS: RaytracingX::RaytracingX_scalars
 } "Set metric to raytracing particle time"
 
@@ -48,6 +56,7 @@ SCHEDULE SetPositions IN ANALYTIC_METRIC_REGRID
 {
   LANG: C
   OPTIONS: global
+  READS: AnalyticalSpacetimeX::BH_PN_Trajectories
   WRITES: AnalyticalSpacetimeX::BH_PN_Trajectories
   READS: RaytracingX::RaytracingX_scalars
 } "Set AST BH positions based on trajectory"
@@ -70,13 +79,16 @@ if (!fast_light)
     LANG: C
     OPTIONS: LOCAL
     READS: AsterMasks::aster_mask_vc(everywhere)
-    WRITES: ADMBaseX::metric(everywhere)
-    WRITES: ADMBaseX::curv(everywhere)
-    WRITES: ADMBaseX::lapse(everywhere)
-    WRITES: ADMBaseX::shift(everywhere)
     WRITES: AsterMasks::aster_mask_vc(everywhere)
+    READS: ADMBaseX::metric(everywhere)
+    WRITES: ADMBaseX::metric(everywhere)
+    READS: ADMBaseX::curv(everywhere)
+    WRITES: ADMBaseX::curv(everywhere)
+    READS: ADMBaseX::lapse(everywhere)
+    WRITES: ADMBaseX::lapse(everywhere)
+    READS: ADMBaseX::shift(everywhere)
+    WRITES: ADMBaseX::shift(everywhere)
     READS: RaytracingX::RaytracingX_scalars
-    READS: RaytracingX::RaytracingX_int_scalars
   } "Set metric to raytracing particle time + 0.5*dt"
 
   SCHEDULE SetMetricPlusDeltaTime IN RaytracingX_Evol AFTER ParticlesEvolveK3 BEFORE ParticlesEvolveK4
@@ -84,13 +96,16 @@ if (!fast_light)
     LANG: C
     OPTIONS: LOCAL
     READS: AsterMasks::aster_mask_vc(everywhere)
-    WRITES: ADMBaseX::metric(everywhere)
-    WRITES: ADMBaseX::curv(everywhere)
-    WRITES: ADMBaseX::lapse(everywhere)
-    WRITES: ADMBaseX::shift(everywhere)
     WRITES: AsterMasks::aster_mask_vc(everywhere)
+    READS: ADMBaseX::metric(everywhere)
+    WRITES: ADMBaseX::metric(everywhere)
+    READS: ADMBaseX::curv(everywhere)
+    WRITES: ADMBaseX::curv(everywhere)
+    READS: ADMBaseX::lapse(everywhere)
+    WRITES: ADMBaseX::lapse(everywhere)
+    READS: ADMBaseX::shift(everywhere)
+    WRITES: ADMBaseX::shift(everywhere)
     READS: RaytracingX::RaytracingX_scalars
-    READS: RaytracingX::RaytracingX_int_scalars
   } "Set metric to raytracing particle time + dt"
 
   if (reset_metric)
@@ -100,11 +115,15 @@ if (!fast_light)
       LANG: C
       OPTIONS: LOCAL
       READS: AsterMasks::aster_mask_vc(everywhere)
-      WRITES: ADMBaseX::metric(everywhere)
-      WRITES: ADMBaseX::curv(everywhere)
-      WRITES: ADMBaseX::lapse(everywhere)
-      WRITES: ADMBaseX::shift(everywhere)
       WRITES: AsterMasks::aster_mask_vc(everywhere)
+      READS: ADMBaseX::metric(everywhere)
+      WRITES: ADMBaseX::metric(everywhere)
+      READS: ADMBaseX::curv(everywhere)
+      WRITES: ADMBaseX::curv(everywhere)
+      READS: ADMBaseX::lapse(everywhere)
+      WRITES: ADMBaseX::lapse(everywhere)
+      READS: ADMBaseX::shift(everywhere)
+      WRITES: ADMBaseX::shift(everywhere)
       READS: RaytracingX::RaytracingX_scalars
     } "Reset metric to raytracing particle time"
   }

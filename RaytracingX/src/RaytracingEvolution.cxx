@@ -82,6 +82,8 @@ extern "C" void CheckCamera(CCTK_ARGUMENTS)
 
     VERBOSE_START("CheckCamera")
 
+    fprintf(stderr, "%f\n", *RX_dt);
+
     //for each patch belonging to the current processor
     for (int patch = 0; patch < CarpetX::ghext->num_patches(); ++patch)
     {

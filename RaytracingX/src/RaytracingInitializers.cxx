@@ -120,7 +120,7 @@ CCTK_REAL get_starting_time(
     DECLARE_CCTK_ARGUMENTS;
     DECLARE_CCTK_PARAMETERS;
 
-    VVERBOSE_START("get_starting_time")
+    VVVERBOSE_START("get_starting_time")
 
     //assume flat metric
     Metric metric;
@@ -174,7 +174,7 @@ CCTK_REAL check_camera_direction(
     CCTK_ARGUMENTS,
     PhotonBounds bounds)
 {
-    VVERBOSE_START("check_camera_direction")
+    VVVERBOSE_START("check_camera_direction")
 
     return get_starting_time(CCTK_PASS_CTOC, bounds);
 

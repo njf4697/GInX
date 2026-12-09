@@ -33,7 +33,7 @@ CCTK_REAL coarse_dt;
  * Checks to make sure the simulation uses three dimensions and that there are an appropriate 
  * number of ghost zones.
  */
-extern "C" void CheckParamaters(CCTK_ARGUMENTS)
+extern "C" void CheckParameters(CCTK_ARGUMENTS)
 {
     DECLARE_CCTK_ARGUMENTS;
     DECLARE_CCTK_PARAMETERS;

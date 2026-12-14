@@ -2,8 +2,15 @@
  * \page parameters Parameters
  * 
  * The parameters for RaytracingX specified in \ref param.ccl are discussed here.
+ * The categories are:
+ * @li \ref gen_config_param "General Configuration"
+ * @li \ref camera_param "Camera Parameters"
+ * @li \ref image_param "Image Parameters"
+ * @li \ref extended_camera "Extended Camera Parameters"
+ * @li \ref banned_region_param "Banned Region Parameters"
+ * @li \ref inheret_param "Inhereted Parameters"
  * 
- * \section General Configuration
+ * \section gen_config_param General Configuration
  * 
  * The following parameters are used to configure RaytracingX.
  * 
@@ -92,5 +99,26 @@
  * 
  * The calculate_kerr_conserved_quantities parameter determines whether the U0, U1, and U2 columns in the
  * \ref output_every "Output Every Iteration" output table should be replaced with the quantities
- * $p_t$, $L_z$, and $V_iV^i$ which should all be conserved for Kerr spacetimes.
+ * $p_t$, $L_z$, and $V_iV^i$, which should all be conserved for Kerr spacetimes. The data is stored here because
+ * the U0, U1, and U2 output is not used, and overwriting it here ensures that it is output by \ref output_every "Output Every Iteration"
+ * which uses AMReX's \link https://github.com/AMReX-Codes/amrex/blob/1dfb2b721f048acea54ee4693fb534d69a0aaa29/Src/Particle/AMReX_ParticleContainer.H#L1035 WriteAsciiFile() \endlink.
+ * 
+ * \subsubsection verbose
+ * \anchor verbose
+ * 
+ * \b Type: Boolean
+ * \b Default: False
+ * 
+ * The verbose parameter, if set to true, prints output when any scheduled functions begins.
+ * 
+ * \subsubsection very_verbose
+ * \anchor very_verbose
+ * 
+ * \b Type: Boolean
+ * \b Default: False
+ * 
+ * The very_verbose parameter, if set to true, prints output when any scheduled functions begins and ends, as well
+ * as additional functions.
+ * 
+ * \section camera_param Camera Parameters
  */

@@ -7,7 +7,7 @@
  */
 
 #include "RaytracingContainer.hxx"
-#include "AST_Spacetime_SetMetric.hxx"
+#include "AST_Spacetime.hxx"
 
 //debugging macros
 #ifndef VERBOSE

@@ -148,7 +148,7 @@ namespace RaytracingX
             tau,             /** Optical depth value. */
 
             //other variables used for debug and image generation purposes.
-            pixel_number,    /** Number used to match particle to corresponding pixel in the image. Defined as a real since BaseParticleContainer does not have options for int parameters, unless defined at runtime, in which case they will not print with WriteAsciiFil */
+            pixel_number,    /** Number used to match particle to corresponding pixel in the image. Defined as a real since BaseParticleContainer does not have options for int parameters, unless defined at runtime, in which case they will not print with WriteAsciiFile */
             deletion_reason, /** Number used as debug information for why a particle was deleted. See struct DelReason for values. Also a real despite valid values being restricted to ints for some same reason as pixel number. */
             time,            /** Current time for the particle. Used to output time of particle deletion. */
             p_upt,           /** $p^t$ for the particle, used to determine if particle approaches sufficiently close to BH. */

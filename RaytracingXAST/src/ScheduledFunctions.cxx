@@ -167,5 +167,5 @@ extern "C" void RaytracingXAST_MoveGrids(CCTK_ARGUMENTS)
   //ensure it only happends during initialization if fast_light is true
   if (cctk_iteration > 0 && fast_light) { return; }
 
-  AnalyticalSpacetimeX::MoveGrids::MoveGrids(CCTK_PASS_CTOC);
+  MoveGrids::MoveGrids(CCTK_PASS_CTOC);
 }

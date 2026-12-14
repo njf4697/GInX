@@ -23,7 +23,7 @@
  * 
  * \see max_energy
  */
-#define HORIZON_BOUNDS_CHECK(alpha, lnE, max_E) (if lnE > log(max_e * alpha))
+#define HORIZON_BOUNDS_CHECK(alpha, lnE, max_E) (lnE > log(max_e * alpha))
 
 /**
  * \brief Calculates the reciprocal of the determinant of the spatial metric

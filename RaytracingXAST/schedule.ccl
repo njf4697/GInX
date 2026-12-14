@@ -16,7 +16,7 @@ SCHEDULE SetRaytracingInitialTime IN RaytracingX_Setup AFTER CheckCamera
   OPTIONS: global
 } "Checks input parameters"
 
-SCHEDULE SetMetric IN ANALYTIC_METRIC_INIT # ---------------------------------------------------- GROUP ANALYTIC_METRIC_INIT
+SCHEDULE RaytracingXAST_SetMetric IN ANALYTIC_METRIC_INIT # ---------------------------------------------------- GROUP ANALYTIC_METRIC_INIT
 {
   LANG: C
   OPTIONS: LOCAL
@@ -33,8 +33,8 @@ SCHEDULE SetMetric IN ANALYTIC_METRIC_INIT # -----------------------------------
   READS: RaytracingX::RaytracingX_scalars
 } "Set metric to raytracing particle time"
 
-# SetMetric is needed here even if !fast_light in case regridding occurs on initialization # ---------------------------------------------------- GROUP ANALYTIC_METRIC
-SCHEDULE SetMetric IN ANALYTIC_METRIC
+# RaytracingXAST_SetMetric is needed here even if !fast_light in case regridding occurs on initialization # ---------------------------------------------------- GROUP ANALYTIC_METRIC
+SCHEDULE RaytracingXAST_SetMetric IN ANALYTIC_METRIC
 {
   LANG: C
   OPTIONS: LOCAL
@@ -51,8 +51,8 @@ SCHEDULE SetMetric IN ANALYTIC_METRIC
   READS: RaytracingX::RaytracingX_scalars
 } "Set metric to raytracing particle time"
 
-# SetPositions is needed here even if !fast_light in case regridding occurs on initialization
-SCHEDULE SetPositions IN ANALYTIC_METRIC_REGRID
+# RaytracingXAST_SetPositions is needed here even if !fast_light in case regridding occurs on initialization
+SCHEDULE RaytracingXAST_SetPositions IN ANALYTIC_METRIC_REGRID
 {
   LANG: C
   OPTIONS: global
@@ -61,8 +61,8 @@ SCHEDULE SetPositions IN ANALYTIC_METRIC_REGRID
   READS: RaytracingX::RaytracingX_scalars
 } "Set AST BH positions based on trajectory"
 
-# MoveGrids is needed here even if !fast_light in case regridding occurs on initialization
-SCHEDULE MoveGrids IN ANALYTIC_METRIC_REGRID AFTER SetPositions
+# RaytracingXAST_MoveGrids is needed here even if !fast_light in case regridding occurs on initialization
+SCHEDULE RaytracingXAST_MoveGrids IN ANALYTIC_METRIC_REGRID AFTER SetPositions
 {
   LANG: C
   OPTIONS: global
@@ -74,7 +74,7 @@ SCHEDULE MoveGrids IN ANALYTIC_METRIC_REGRID AFTER SetPositions
 
 if (!fast_light)
 {
-  SCHEDULE SetMetricPlusHalfDeltaTime IN RaytracingX_Evol AFTER ParticlesEvolveK1 BEFORE ParticlesEvolveK2 # ---------------------------------------------------- GROUP RaytracingX_Evol (no fast light approximation)
+  SCHEDULE RaytracingXAST_SetMetricPlusHalfDeltaTime IN RaytracingX_Evol AFTER ParticlesEvolveK1 BEFORE ParticlesEvolveK2 # ---------------------------------------------------- GROUP RaytracingX_Evol (no fast light approximation)
   {
     LANG: C
     OPTIONS: LOCAL
@@ -91,7 +91,7 @@ if (!fast_light)
     READS: RaytracingX::RaytracingX_scalars
   } "Set metric to raytracing particle time + 0.5*dt"
 
-  SCHEDULE SetMetricPlusDeltaTime IN RaytracingX_Evol AFTER ParticlesEvolveK3 BEFORE ParticlesEvolveK4
+  SCHEDULE RaytracingXAST_SetMetricPlusDeltaTime IN RaytracingX_Evol AFTER ParticlesEvolveK3 BEFORE ParticlesEvolveK4
   {
     LANG: C
     OPTIONS: LOCAL
@@ -110,7 +110,7 @@ if (!fast_light)
 
   if (reset_metric)
   {
-    SCHEDULE SetMetric AS ResetMetric IN RaytracingX_Evol AFTER ParticlesEvolveK4 BEFORE UpdateCustomTime
+    SCHEDULE RaytracingXAST_SetMetric AS ResetMetric IN RaytracingX_Evol AFTER ParticlesEvolveK4 BEFORE UpdateCustomTime
     {
       LANG: C
       OPTIONS: LOCAL

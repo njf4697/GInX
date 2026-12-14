@@ -69,12 +69,12 @@ extern "C" void SetRaytracingInitialTime(CCTK_ARGUMENTS)
  * 
  * \see SetMetric
  */
-extern "C" void SetMetric(CCTK_ARGUMENTS)
+extern "C" void RaytracingXAST_SetMetric(CCTK_ARGUMENTS)
 {
   DECLARE_CCTK_PARAMETERS;
   DECLARE_CCTK_ARGUMENTS;
 
-  VERBOSE("SetMetric")
+  VERBOSE("RaytracingXAST_SetMetric")
 
   //ensure it only happends during initialization if fast_light is true
   if (cctk_iteration > 0 && fast_light) { return; }
@@ -91,12 +91,12 @@ extern "C" void SetMetric(CCTK_ARGUMENTS)
  * 
  * \see SetMetric
  */
-extern "C" void SetMetricPlusHalfDeltaTime(CCTK_ARGUMENTS)
+extern "C" void RaytracingXAST_SetMetricPlusHalfDeltaTime(CCTK_ARGUMENTS)
 {
   DECLARE_CCTK_PARAMETERS;
   DECLARE_CCTK_ARGUMENTS;
 
-  VERBOSE("SetMetricPlusHalfDeltaTime")
+  VERBOSE("RaytracingXAST_SetMetricPlusHalfDeltaTime")
 
   if (num_photons == 0) { return; }
 
@@ -111,12 +111,12 @@ extern "C" void SetMetricPlusHalfDeltaTime(CCTK_ARGUMENTS)
  * 
  * \see SetMetric
  */
-extern "C" void SetMetricPlusDeltaTime(CCTK_ARGUMENTS)
+extern "C" void RaytracingXAST_SetMetricPlusDeltaTime(CCTK_ARGUMENTS)
 {
   DECLARE_CCTK_ARGUMENTS;
   DECLARE_CCTK_PARAMETERS;
 
-  VERBOSE("SetMetricPlusDeltaTime")
+  VERBOSE("RaytracingXAST_SetMetricPlusDeltaTime")
 
   if (num_photons == 0) { return; }
 
@@ -132,12 +132,12 @@ extern "C" void SetMetricPlusDeltaTime(CCTK_ARGUMENTS)
  * 
  * \see SetPositions
  */
-extern "C" void SetPositions(CCTK_ARGUMENTS)
+extern "C" void RaytracingXAST_SetPositions(CCTK_ARGUMENTS)
 {
   DECLARE_CCTK_ARGUMENTS;
   DECLARE_CCTK_PARAMETERS;
 
-  VERBOSE("SetPositions")
+  VERBOSE("RaytracingXAST_SetPositions")
 
   //ensure it only happends during initialization if fast_light is true
   if (cctk_iteration > 0 && fast_light) { return; }
@@ -157,12 +157,12 @@ extern "C" void SetPositions(CCTK_ARGUMENTS)
  * 
  * \see MoveGrids
  */
-extern "C" void MoveGrids(CCTK_ARGUMENTS)
+extern "C" void RaytracingXAST_MoveGrids(CCTK_ARGUMENTS)
 {
   DECLARE_CCTK_ARGUMENTS;
   DECLARE_CCTK_PARAMETERS;
 
-  VERBOSE("MoveGrids")
+  VERBOSE("RaytracingXAST_MoveGrids")
 
   //ensure it only happends during initialization if fast_light is true
   if (cctk_iteration > 0 && fast_light) { return; }

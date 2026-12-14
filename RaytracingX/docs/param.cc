@@ -81,8 +81,8 @@
  * \b Type: String
  * \b Default: "particle_data_on_deletion.tsv"
  * 
- * The final_data_file_name parameter gives the filename for the \ref final_data_output "Final Data Output",
- * enabled by \ref output_final_data.
+ * The final_data_file_name parameter gives the filename for the \ref final_data_output "Final Data Output"
+ * output table, enabled by \ref output_final_data.
  * 
  * \subsubsection calculate_kerr_conserved_quantities
  * \anchor calculate_kerr_conserved_quantities
@@ -90,5 +90,7 @@
  * \b Type: Boolean
  * \b Default: False
  * 
- * 
+ * The calculate_kerr_conserved_quantities parameter determines whether the U0, U1, and U2 columns in the
+ * \ref output_every "Output Every Iteration" output table should be replaced with the quantities
+ * $p_t$, $L_z$, and $V_iV^i$ which should all be conserved for Kerr spacetimes.
  */

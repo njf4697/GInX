@@ -80,7 +80,7 @@ extern "C" void SetMetric(CCTK_ARGUMENTS)
   if (cctk_iteration > 0 && fast_light) { return; }
   //if (num_photons == 0) { return; } is missing so it still runs during regridding
 
-  AnalyticalSpacetimeX::SetMetric(CCTK_PASS_CTOC, *RX_time);
+  SetMetric(CCTK_PASS_CTOC, *RX_time);
 }
 
 /**
@@ -100,7 +100,7 @@ extern "C" void SetMetricPlusHalfDeltaTime(CCTK_ARGUMENTS)
 
   if (num_photons == 0) { return; }
 
-  AnalyticalSpacetimeX::SetMetric(CCTK_PASS_CTOC, *RX_time + 0.5* *RX_dt);
+  SetMetric(CCTK_PASS_CTOC, *RX_time + 0.5* *RX_dt);
 }
 
 /**
@@ -120,7 +120,7 @@ extern "C" void SetMetricPlusDeltaTime(CCTK_ARGUMENTS)
 
   if (num_photons == 0) { return; }
 
-  AnalyticalSpacetimeX::SetMetric(CCTK_PASS_CTOC, *RX_time + *RX_dt);
+  SetMetric(CCTK_PASS_CTOC, *RX_time + *RX_dt);
 }
 
 /**
@@ -142,7 +142,7 @@ extern "C" void SetPositions(CCTK_ARGUMENTS)
   //ensure it only happends during initialization if fast_light is true
   if (cctk_iteration > 0 && fast_light) { return; }
 
-  AnalyticalSpacetimeX::SetPositions(CCTK_PASS_CTOC, *RX_time);
+  SetPositions(CCTK_PASS_CTOC, *RX_time);
 }
 
 /**
@@ -167,5 +167,5 @@ extern "C" void MoveGrids(CCTK_ARGUMENTS)
   //ensure it only happends during initialization if fast_light is true
   if (cctk_iteration > 0 && fast_light) { return; }
 
-  AnalyticalSpacetimeX::MoveGrids::MoveGrids(CCTK_PASS_CTOC);
+  MoveGrids::MoveGrids(CCTK_PASS_CTOC);
 }

@@ -53,7 +53,7 @@ void RaytracingParticlesContainer<StructType>::check_horizon(
 
             //calculate p^t and compare to max value
             p_upt[i] = exp(ln_energy[i]) / lapse_x; //stored for diagnostic purposes
-            if (ln_energy[i] > log(max_energy * lapse_x)) //check if particle should be deleted (log used for better numerical accuracy despite recalculation)
+            if (HORIZON_BOUNDS_CHECK(lapse_x, ln_energy[i], max_energy)) //check if particle should be deleted (log used for better numerical accuracy despite recalculation)
             {
               particles[i].id() = -1;
               deletion_reasons[i] = DelReason::HORIZON;

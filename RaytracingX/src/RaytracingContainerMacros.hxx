@@ -9,6 +9,23 @@
 #define RAYTRACINGCONTAINERMACROS
 
 /**
+ * \brief Calculates whether or not the particle is too close to the horizon.
+ * 
+ * Calculates whether or not the particle is too close to the horizon via
+ * 
+ * $\frac{\exp{\ln{\alpha p^t}}{\alpha}>{p^t}_{max}$
+ * 
+ * or equivalently
+ * 
+ * $\ln E>\ln(\alpha{p^t}_{max})$.
+ * 
+ * Used in \ref check_bounds() and \ref check_horizon().
+ * 
+ * \see max_energy
+ */
+#define HORIZON_BOUNDS_CHECK(alpha, lnE, max_E) (if lnE > log(max_e * alpha))
+
+/**
  * \brief Calculates the reciprocal of the determinant of the spatial metric
  * 
  * Calculates $1/\det(\gamma)$ with 

@@ -1,5 +1,5 @@
 /**
- * \page Parameters
+ * \page parameters Parameters
  * 
  * The parameters for RaytracingX specified in \ref param.ccl are discussed here.
  * 
@@ -62,9 +62,33 @@
  * 
  * with ${p^t}_{max}$ corresponding to max_energy.
  * 
- * \subsubsection max_energy
- * \anchor max_energy
+ * See \ref HORIZON_BOUNDS_CHECK, \ref check_horizon(), and \ref check_bounds() for implementation.
  * 
- * \b Type: Real
- * \b Default: 5M
+ * \subsubsection output_final_data
+ * \anchor output_final_data
+ * 
+ * \b Type: Boolean
+ * \b Default: True
+ * 
+ * The output_final_data parameter determines whether or not to output the data from the particles at the
+ * moment they are deleted. If true, a file with the filename \ref final_data_file_name will be
+ * in the output directory (see \ref final_data_output "Final Data Output"). Since this is the
+ * data used to create the final images, the default is true.
+ * 
+ * \subsubsection final_data_file_name
+ * \anchor final_data_file_name
+ * 
+ * \b Type: String
+ * \b Default: "particle_data_on_deletion.tsv"
+ * 
+ * The final_data_file_name parameter gives the filename for the \ref final_data_output "Final Data Output",
+ * enabled by \ref output_final_data.
+ * 
+ * \subsubsection calculate_kerr_conserved_quantities
+ * \anchor calculate_kerr_conserved_quantities
+ * 
+ * \b Type: Boolean
+ * \b Default: False
+ * 
+ * 
  */

@@ -373,7 +373,7 @@ CCTK_REAL RaytracingParticlesContainer<StructType>::check_bounds(
     GInX::interpolate_array<5>(lapse, lapse_array, i0, j0, k0, u[0], u[1], u[2], dx, plo);
 
     //check the max energy bound
-    if (u[Uidx::lnE] > log(max_energy * lapse))
+    if (u[Uidx::lnE] > log(max_energy / lapse))
     {
         return DelReason::HORIZON;
     }

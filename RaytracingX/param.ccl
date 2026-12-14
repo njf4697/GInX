@@ -3,10 +3,7 @@
 
 private:
 
-CCTK_REAL coarse_dtfac "same as Carpetx::dtfac, but for the coarsest dx, used when outside specified bounds" STEERABLE = ALWAYS
-{
-    *:0) :: "Any negative real number"
-} -1.0
+# ----------------------------------------------------------------------------------------------------------------------------------- GENERAL CONFIGURATION
 
 RESTRICTED: BOOLEAN do_raytracing "Override to skip raytracing if desired"  STEERABLE=ALWAYS
 {
@@ -16,9 +13,86 @@ RESTRICTED: BOOLEAN fast_light "Uses fast light approximation"  STEERABLE=ALWAYS
 {
 } true
 
+CCTK_REAL max_energy "Maximum photon energy defining event horizon" STEERABLE = ALWAYS
+{
+    (0.:* :: "Any positive real number"
+} 5.0
+
+BOOLEAN output_final_data "Print the data for a particle before it is deleted"  STEERABLE=ALWAYS
+{
+} true
+
+STRING final_data_file_name "Filename for the deleted particle data" STEERABLE=ALWAYS
+{
+    ""
+} "particle_data_on_deletion.tsv"
+
+BOOLEAN calculate_kerr_conserved_quantities "Calculate conserved quantities for Kerr spacetime"  STEERABLE=ALWAYS
+{
+} false
+
+BOOLEAN verbose "Print additional output"  STEERABLE=ALWAYS
+{
+} false
+
+BOOLEAN very_verbose "Print even more additional output"  STEERABLE=ALWAYS
+{
+} false
+
+# ----------------------------------------------------------------------------------------------------------------------------------- CAMERA PARAMETERS
+
+CCTK_REAL camera_pos[3] "Camera Position (in units of M)" STEERABLE = ALWAYS
+{
+    *:* :: "Any real number"
+} 0.0
+
+CCTK_REAL camera_vel[3] "Camera velocity" STEERABLE = ALWAYS
+{
+    *:* :: "Any real number"
+} 0.0
+
+CCTK_REAL camera_point[3] "Camera pointing direction" STEERABLE = ALWAYS
+{
+    *:* :: "Any real number"
+} 0.0
+
+CCTK_REAL camera_up[3] "Camera upwards direction" STEERABLE = ALWAYS
+{
+    *:* :: "Any real number"
+} 0.0
+
+# ----------------------------------------------------------------------------------------------------------------------------------- IMAGE PARAMETERS
+
+INT num_pixels_width "Number of pixels across image width" STEERABLE = ALWAYS
+{
+    (0:* :: "Any positive integer"
+} 500
+
+INT num_pixels_height "Number of pixels across image height" STEERABLE = ALWAYS
+{
+    (0:* :: "Any positive integer"
+} 500
+
+CCTK_REAL horizontal_fov "Horizontal field of view (in degrees)" STEERABLE = ALWAYS
+{
+    (0.:180.) :: "Any real number 0<vertical_fov<180"
+} 45.
+
+CCTK_REAL vertical_fov "Vertical field of view (in degrees)" STEERABLE = ALWAYS
+{
+    (0.:180.) :: "Any real number 0<vertical_fov<180"
+} 45.
+
+# ----------------------------------------------------------------------------------------------------------------------------------- EXTENDED CAMERA PARAMETERS
+
 BOOLEAN extended_camera "Allows for camera initialization to be out of grid"  STEERABLE=ALWAYS
 {
 } false
+
+CCTK_REAL coarse_dtfac "same as Carpetx::dtfac, but for the coarsest dx, used when outside specified bounds" STEERABLE = ALWAYS
+{
+    *:0) :: "Any negative real number"
+} -1.0
 
 BOOLEAN use_custom_bounds "whether to restrict photons to subsection of grid specified by photon_xmax, etc."  STEERABLE=ALWAYS
 {
@@ -54,71 +128,7 @@ CCTK_REAL photon_zmax "Bounds for photon calculation" STEERABLE = ALWAYS
     *:* :: "Any real number"
 } 0.0
 
-CCTK_REAL max_energy "Maximum photon energy defining event horizon" STEERABLE = ALWAYS
-{
-    (0.:* :: "Any positive real number"
-} 5.0
-
-CCTK_REAL horizontal_fov "Horizontal field of view (in degrees)" STEERABLE = ALWAYS
-{
-    (0.:180.) :: "Any real number 0<vertical_fov<180"
-} 45.
-
-CCTK_REAL vertical_fov "Vertical field of view (in degrees)" STEERABLE = ALWAYS
-{
-    (0.:180.) :: "Any real number 0<vertical_fov<180"
-} 45.
-
-INT num_pixels_width "Number of pixels across image width" STEERABLE = ALWAYS
-{
-    (0:* :: "Any positive integer"
-} 500
-
-INT num_pixels_height "Number of pixels across image height" STEERABLE = ALWAYS
-{
-    (0:* :: "Any positive integer"
-} 500
-
-CCTK_REAL camera_pos[3] "Camera Position (in units of M)" STEERABLE = ALWAYS
-{
-    *:* :: "Any real number"
-} 0.0
-
-CCTK_REAL camera_vel[3] "Camera velocity" STEERABLE = ALWAYS
-{
-    *:* :: "Any real number"
-} 0.0
-
-CCTK_REAL camera_point[3] "Camera pointing direction" STEERABLE = ALWAYS
-{
-    *:* :: "Any real number"
-} 0.0
-
-CCTK_REAL camera_up[3] "Camera upwards direction" STEERABLE = ALWAYS
-{
-    *:* :: "Any real number"
-} 0.0
-
-BOOLEAN verbose "Print additional output"  STEERABLE=ALWAYS
-{
-} false
-
-BOOLEAN very_verbose "Print even more additional output"  STEERABLE=ALWAYS
-{
-} false
-
-BOOLEAN calculate_kerr_conserved_quantities "Calculate conserved quantities for Kerr spacetime"  STEERABLE=ALWAYS
-{
-} false
-
-BOOLEAN output_final_data "Print the data for a particle before it is deleted"  STEERABLE=ALWAYS
-{
-} true
-
-STRING final_data_file_name "Filename for the deleted particle data" STEERABLE=ALWAYS
-{
-    ""
-} "particle_data_on_deletion.tsv"
+# ----------------------------------------------------------------------------------------------------------------------------------- BANNED REGION PARAMETERS
 
 RESTRICTED: REAL region_1_a "Spin of region 1" STEERABLE=always
 {
@@ -169,6 +179,8 @@ RESTRICTED: REAL region_10_a "Spin of region 10" STEERABLE=always
 {
     -1:1 :: "Any positive value between -1 and 1"
 } 0.0
+
+# ----------------------------------------------------------------------------------------------------------------------------------- INHERETED PARAMETERS
 
 SHARES: BaseParticlesContainer
 
